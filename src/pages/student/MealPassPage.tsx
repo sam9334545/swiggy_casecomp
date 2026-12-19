@@ -119,14 +119,14 @@ export default function MealPassPage() {
     <div className="space-y-8">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <div className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#EA580C]">
+          <div className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF5200]">
             <Ticket className="h-4 w-4" />
             Proposed CampusBite Subscription Feature
           </div>
-          <h1 className="font-display text-2xl font-extrabold text-zinc-900 sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold text-[#02060C] sm:text-3xl">
             Exam Week Meal Pass
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-[#686B78]">
             Prepay 5 or 7 days of campus meals, lock your delivery windows, and manage skips before
             the 2-hour IST cutoff.
           </p>
@@ -138,8 +138,8 @@ export default function MealPassPage() {
         {/* Left: Configuration */}
         <div className="space-y-5 lg:col-span-7">
           {/* Step 1: Duration */}
-          <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
-            <h2 className="mb-3 text-sm font-bold text-zinc-900">1. Choose Pass Duration</h2>
+          <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
+            <h2 className="mb-3 text-sm font-bold text-[#02060C]">1. Choose Pass Duration</h2>
             <div className="grid grid-cols-2 gap-3">
               {([5, 7] as const).map((days) => (
                 <button
@@ -148,19 +148,19 @@ export default function MealPassPage() {
                   onClick={() => setPlanDays(days)}
                   className={`rounded-2xl border p-4 text-left transition ${
                     planDays === days
-                      ? 'border-[#EA580C] bg-[#FFF4ED] ring-1 ring-[#EA580C]'
-                      : 'border-[#EAE4DC] bg-white hover:border-[#D6CEC3]'
+                      ? 'border-[#FF5200] bg-[#FFF3EC] ring-1 ring-[#FF5200]'
+                      : 'border-[#E9E9EB] bg-white hover:border-[#D4D5D9]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-lg font-extrabold text-zinc-900">{days}-Day Pass</span>
+                    <span className="text-lg font-extrabold text-[#02060C]">{days}-Day Pass</span>
                     {days === 7 && (
-                      <span className="rounded-full bg-[#EA580C] px-2 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded-full bg-[#FF5200] px-2 py-0.5 text-[10px] font-bold text-white">
                         BEST VALUE
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-zinc-600">
+                  <p className="mt-1 text-xs text-[#686B78]">
                     {days === 7 ? 'Full exam week incl. weekend' : 'Weekday sprint coverage'}
                   </p>
                 </button>
@@ -169,8 +169,8 @@ export default function MealPassPage() {
           </div>
 
           {/* Step 2: Meal Selection */}
-          <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
-            <h2 className="mb-3 text-sm font-bold text-zinc-900">2. Select Meal Coverage</h2>
+          <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
+            <h2 className="mb-3 text-sm font-bold text-[#02060C]">2. Select Meal Coverage</h2>
             <div className="grid grid-cols-3 gap-2.5">
               {(
                 [
@@ -185,12 +185,12 @@ export default function MealPassPage() {
                   onClick={() => setMealSelection(opt.id)}
                   className={`rounded-xl border p-3 text-left transition ${
                     mealSelection === opt.id
-                      ? 'border-zinc-900 bg-zinc-900 text-white'
-                      : 'border-[#EAE4DC] bg-white text-zinc-800 hover:border-[#D6CEC3]'
+                      ? 'border-zinc-900 bg-[#02060C] text-white'
+                      : 'border-[#E9E9EB] bg-white text-zinc-800 hover:border-[#D4D5D9]'
                   }`}
                 >
                   <div className="text-sm font-bold">{opt.title}</div>
-                  <div className={`text-xs ${mealSelection === opt.id ? 'text-zinc-300' : 'text-zinc-500'}`}>
+                  <div className={`text-xs ${mealSelection === opt.id ? 'text-zinc-300' : 'text-[#686B78]'}`}>
                     {opt.sub}
                   </div>
                 </button>
@@ -199,8 +199,8 @@ export default function MealPassPage() {
           </div>
 
           {/* Step 3: Restaurant, Meals & Hostel */}
-          <div className="space-y-4 rounded-2xl border border-[#EAE4DC] bg-white p-5">
-            <h2 className="text-sm font-bold text-zinc-900">
+          <div className="space-y-4 rounded-2xl border border-[#E9E9EB] bg-white p-5">
+            <h2 className="text-sm font-bold text-[#02060C]">
               3. Restaurant, Meals &amp; Preferred Windows
             </h2>
 
@@ -217,7 +217,7 @@ export default function MealPassPage() {
                     setLunchMenuItemId('');
                     setDinnerMenuItemId('');
                   }}
-                  className="w-full rounded-xl border border-[#DDD5CA] bg-white px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+                  className="w-full rounded-xl border border-[#D4D5D9] bg-white px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
                 >
                   {(restaurantsQuery.data?.restaurants ?? []).map((r) => (
                     <option key={r.id} value={r.id}>
@@ -234,7 +234,7 @@ export default function MealPassPage() {
                   id="mp-hostel"
                   value={hostelId}
                   onChange={(e) => setHostelId(e.target.value)}
-                  className="w-full rounded-xl border border-[#DDD5CA] bg-white px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+                  className="w-full rounded-xl border border-[#D4D5D9] bg-white px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
                 >
                   {(hostelsQuery.data?.deliveryPoints ?? []).map((h) => (
                     <option key={h.id} value={h.id}>
@@ -255,12 +255,12 @@ export default function MealPassPage() {
                 value={startDate}
                 min={getDateKeyInTimezone(new Date(), tz)}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full max-w-xs rounded-xl border border-[#DDD5CA] px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+                className="w-full max-w-xs rounded-xl border border-[#D4D5D9] px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
               />
             </div>
 
             {wantsLunch && (
-              <div className="grid gap-3 rounded-xl bg-[#FAF8F5] p-3.5 sm:grid-cols-2">
+              <div className="grid gap-3 rounded-xl bg-[#F2F2F3] p-3.5 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-zinc-700" htmlFor="mp-lunch-item">
                     Preferred Lunch Meal
@@ -269,7 +269,7 @@ export default function MealPassPage() {
                     id="mp-lunch-item"
                     value={lunchMenuItemId}
                     onChange={(e) => setLunchMenuItemId(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5CA] bg-white px-3 py-2 text-xs outline-none focus:border-[#EA580C]"
+                    className="w-full rounded-lg border border-[#D4D5D9] bg-white px-3 py-2 text-xs outline-none focus:border-[#FF5200]"
                   >
                     <option value="">Restaurant default pass meal</option>
                     {availableItems.map((m) => (
@@ -287,7 +287,7 @@ export default function MealPassPage() {
                     id="mp-lunch-win"
                     value={lunchWindow}
                     onChange={(e) => setLunchWindow(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5CA] bg-white px-3 py-2 text-xs outline-none focus:border-[#EA580C]"
+                    className="w-full rounded-lg border border-[#D4D5D9] bg-white px-3 py-2 text-xs outline-none focus:border-[#FF5200]"
                   >
                     {DELIVERY_WINDOWS.lunch.map((w) => (
                       <option key={w.code} value={w.code}>
@@ -300,7 +300,7 @@ export default function MealPassPage() {
             )}
 
             {wantsDinner && (
-              <div className="grid gap-3 rounded-xl bg-[#FAF8F5] p-3.5 sm:grid-cols-2">
+              <div className="grid gap-3 rounded-xl bg-[#F2F2F3] p-3.5 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-zinc-700" htmlFor="mp-dinner-item">
                     Preferred Dinner Meal
@@ -309,7 +309,7 @@ export default function MealPassPage() {
                     id="mp-dinner-item"
                     value={dinnerMenuItemId}
                     onChange={(e) => setDinnerMenuItemId(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5CA] bg-white px-3 py-2 text-xs outline-none focus:border-[#EA580C]"
+                    className="w-full rounded-lg border border-[#D4D5D9] bg-white px-3 py-2 text-xs outline-none focus:border-[#FF5200]"
                   >
                     <option value="">Restaurant default pass meal</option>
                     {availableItems.map((m) => (
@@ -327,7 +327,7 @@ export default function MealPassPage() {
                     id="mp-dinner-win"
                     value={dinnerWindow}
                     onChange={(e) => setDinnerWindow(e.target.value)}
-                    className="w-full rounded-lg border border-[#DDD5CA] bg-white px-3 py-2 text-xs outline-none focus:border-[#EA580C]"
+                    className="w-full rounded-lg border border-[#D4D5D9] bg-white px-3 py-2 text-xs outline-none focus:border-[#FF5200]"
                   >
                     {DELIVERY_WINDOWS.dinner.map((w) => (
                       <option key={w.code} value={w.code}>
@@ -343,11 +343,11 @@ export default function MealPassPage() {
 
         {/* Right: Quote, Policies & Demo Checkout */}
         <div className="lg:col-span-5">
-          <div className="sticky top-20 space-y-4 rounded-3xl border border-[#EAE4DC] bg-white p-6 shadow-sm">
+          <div className="sticky top-20 space-y-4 rounded-3xl border border-[#E9E9EB] bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-xs font-semibold text-[#C2410C] uppercase">Pass Summary</div>
-                <h2 className="text-xl font-extrabold text-zinc-900">
+                <div className="text-xs font-semibold text-[#E04800] uppercase">Pass Summary</div>
+                <h2 className="text-xl font-extrabold text-[#02060C]">
                   {quote?.plan.name ?? `${planDays}-Day Pass`}
                 </h2>
               </div>
@@ -356,19 +356,19 @@ export default function MealPassPage() {
 
             {quote && (
               <>
-                <div className="rounded-2xl bg-[#FAF8F5] p-4">
+                <div className="rounded-2xl bg-[#F2F2F3] p-4">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-3xl font-extrabold text-zinc-900 tabular-nums">
+                    <span className="text-3xl font-extrabold text-[#02060C] tabular-nums">
                       {formatInr(quote.plan.priceMinor)}
                     </span>
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 tabular-nums">
                       {formatInr(quote.plan.perMealMinor)} / meal
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-[#686B78]">
                     Illustrative estimate vs regular à la carte ({formatInr(quote.plan.regularEstimateMinor)}) — demo calculation only.
                   </p>
-                  <div className="mt-3 space-y-1.5 border-t border-[#EAE4DC] pt-3 text-xs text-zinc-700">
+                  <div className="mt-3 space-y-1.5 border-t border-[#E9E9EB] pt-3 text-xs text-zinc-700">
                     <div className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-emerald-600" />
                       <span>
@@ -396,7 +396,7 @@ export default function MealPassPage() {
                   <p className="text-amber-900/90">{quote.refundPolicyText}</p>
                 </div>
 
-                <label className="flex items-center gap-2 rounded-lg border border-dashed border-[#D6CEC3] px-3 py-2 text-[11px] text-zinc-600">
+                <label className="flex items-center gap-2 rounded-lg border border-dashed border-[#D4D5D9] px-3 py-2 text-[11px] text-[#686B78]">
                   <input
                     type="checkbox"
                     checked={simulatePayFail}
@@ -411,13 +411,13 @@ export default function MealPassPage() {
                   type="button"
                   disabled={purchaseMutation.isPending}
                   onClick={() => purchaseMutation.mutate()}
-                  className="w-full rounded-xl bg-[#EA580C] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#C2410C] disabled:opacity-60"
+                  className="w-full rounded-xl bg-[#FF5200] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#E04800] disabled:opacity-60"
                 >
                   {purchaseMutation.isPending
                     ? 'Activating pass & generating calendar...'
                     : `Activate Pass • ${formatInr(quote.plan.priceMinor)} (Demo Payment)`}
                 </button>
-                <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
+                <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#686B78]">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Demo transaction only — no real money charged.
                 </p>
@@ -430,26 +430,26 @@ export default function MealPassPage() {
       {/* Subscription History */}
       {(existingPassesQuery.data?.mealPasses ?? []).length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-zinc-900">Your Meal Pass History</h2>
+          <h2 className="text-lg font-bold text-[#02060C]">Your Meal Pass History</h2>
           <div className="grid gap-3 md:grid-cols-2">
             {(existingPassesQuery.data?.mealPasses ?? []).map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between rounded-2xl border border-[#EAE4DC] bg-white p-4"
+                className="flex items-center justify-between rounded-2xl border border-[#E9E9EB] bg-white p-4"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-zinc-900 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                    <span className="rounded bg-[#02060C] px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
                       {p.passCode}
                     </span>
-                    <span className="text-sm font-bold text-zinc-900">
+                    <span className="text-sm font-bold text-[#02060C]">
                       {p.planDays}-Day {p.mealSelection.toUpperCase()}
                     </span>
                     <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 uppercase">
                       {p.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-[#686B78]">
                     {p.restaurantName} • {p.startDate} to {p.endDate} •{' '}
                     <span className="tabular-nums font-medium text-zinc-800">
                       {p.remainingEntitlements}/{p.totalEntitlements} remaining
@@ -459,9 +459,9 @@ export default function MealPassPage() {
                 <button
                   type="button"
                   onClick={() => navigate(`/student/calendar?pass=${p.id}`)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#EAE4DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:border-[#EA580C]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E9E9EB] bg-[#F2F2F3] px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:border-[#FF5200]"
                 >
-                  <CalendarDays className="h-3.5 w-3.5 text-[#EA580C]" />
+                  <CalendarDays className="h-3.5 w-3.5 text-[#FF5200]" />
                   Calendar
                 </button>
               </div>

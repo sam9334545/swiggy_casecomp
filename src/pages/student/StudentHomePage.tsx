@@ -1,16 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowRight,
-  CalendarDays,
-  Clock,
-  MapPin,
-  Star,
-  Ticket,
-  Utensils,
-} from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronRight, Clock, Ticket } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest } from '@/lib/api';
+import { getRestaurantImage } from '@/lib/foodImages';
 import { formatInr } from '@shared/money';
 import { addDaysToDateKey, formatDateShort, getDateKeyInTimezone } from '@shared/dates';
 import type { DeliverySlot, MealPass, Order, Restaurant } from '@shared/types';
@@ -18,7 +11,17 @@ import {
   LoadingState,
   OrderStatusBadge,
   ProvenanceBadge,
+  RatingBadge,
 } from '@/components/ui/Badges';
+
+const MIND_CATEGORIES = [
+  { label: 'Thalis', query: 'Thalis', image: '/images/rest-campus-spice.jpg' },
+  { label: 'Rice Bowls', query: 'Bowls', image: '/images/rest-bowl-republic.jpg' },
+  { label: 'Dosas', query: 'South Indian', image: '/images/rest-dakshin-express.jpg' },
+  { label: 'Kathi Rolls', query: 'Rolls', image: '/images/rest-wrap-stack.jpg' },
+  { label: 'North Indian', query: 'North Indian', image: '/images/rest-campus-spice.jpg' },
+  { label: 'Asian Bowls', query: 'Asian', image: '/images/rest-bowl-republic.jpg' },
+];
 
 export default function StudentHomePage() {
   const { studentProfile } = useAuth();
@@ -56,120 +59,227 @@ export default function StudentHomePage() {
   const activePass = (passesQuery.data?.mealPasses ?? []).find((p) => p.status === 'active');
 
   if (restaurantsQuery.isLoading) {
-    return <LoadingState label="Loading your campus dining home..." />;
+    return <LoadingState label="Finding campus restaurants..." />;
   }
 
   return (
-    <div className="space-y-8">
-      {/* Greeting & Context */}
-      <section className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <div className="mb-1 flex items-center gap-2 text-xs font-medium text-zinc-500">
-            <MapPin className="h-3.5 w-3.5 text-[#EA580C]" />
-            <span>{studentProfile?.campusName}</span>
-            <span>•</span>
-            <span className="font-semibold text-zinc-800">{studentProfile?.hostelName}</span>
-          </div>
-          <h1 className="font-display text-2xl font-extrabold text-zinc-900 sm:text-3xl">
-            Hey {studentProfile?.fullName.split(' ')[0] ?? 'there'}, plan your next campus meal
-          </h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <ProvenanceBadge kind="demo" label="Demo restaurant data" />
-        </div>
-      </section>
-
-      {/* Two Flagship Product Cards */}
-      <section className="grid gap-4 md:grid-cols-2" aria-label="Core CampusBite products">
+    <div className="space-y-9">
+      {/* Iconic Swiggy-style Two Service Hero Cards */}
+      <section className="grid gap-4 md:grid-cols-2" aria-label="Core CampusBite services">
         <Link
           to="/student/campusslot"
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#EA580C] p-6 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-7"
+          className="sw-card-shadow group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-[22px] border border-[#E9E9EB] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#FF5200]/40"
         >
-          <div className="relative z-10">
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur">
-              <Clock className="h-3.5 w-3.5" />
-              Scheduled Single Order
-            </div>
-            <h2 className="font-display text-2xl font-extrabold sm:text-3xl">
-              Book a CampusSlot
+          <div className="relative z-10 max-w-[64%]">
+            <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-tight text-[#02060C]">
+              CAMPUSSLOT
             </h2>
-            <p className="mt-2 max-w-md text-sm text-orange-50">
-              Lock in lunch or dinner for a guaranteed campus delivery window. See live demo slot
-              counts and coordinate directly with restaurant prep.
+            <p className="mt-0.5 text-[14px] font-semibold text-[#686B78]">
+              Book a future hostel delivery window
             </p>
+            <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#FFF3EC] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#FF5200]">
+              ₹15 DROP • LIVE DEMO COUNTS
+            </div>
           </div>
-          <div className="relative z-10 mt-6 flex items-center justify-between">
-            <span className="text-xs font-medium text-orange-100">
-              Tomorrow: {formatDateShort(tomorrowKey)} • 4 windows open
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#C2410C] transition group-hover:bg-orange-50">
-              Book Slot <ArrowRight className="h-3.5 w-3.5" />
+          <div className="relative z-10 mt-5 flex items-center gap-2 text-[13px] font-extrabold text-[#FF5200]">
+            <span>Book a slot now</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FF5200] text-white transition group-hover:translate-x-0.5">
+              <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </div>
-          <div className="pointer-events-none absolute -right-10 -bottom-10 h-44 w-44 rounded-full bg-white/10" />
+          <img
+            src="/images/hero-campusslot.jpg"
+            alt="CampusSlot meal box"
+            className="pointer-events-none absolute -right-5 -bottom-5 h-36 w-36 rounded-full object-cover shadow-sm sm:h-40 sm:w-40"
+          />
         </Link>
 
         <Link
           to="/student/meal-pass"
-          className="group relative flex flex-col justify-between overflow-hidden rounded-3xl bg-zinc-900 p-6 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-7"
+          className="sw-card-shadow group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-[22px] border border-[#E9E9EB] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#1BA672]/40"
         >
-          <div className="relative z-10">
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
-              <Ticket className="h-3.5 w-3.5 text-amber-400" />
-              5-Day or 7-Day Recurring Plan
-            </div>
-            <h2 className="font-display text-2xl font-extrabold sm:text-3xl">
-              Exam Week Meal Pass
+          <div className="relative z-10 max-w-[64%]">
+            <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-tight text-[#02060C]">
+              EXAM MEAL PASS
             </h2>
-            <p className="mt-2 max-w-md text-sm text-zinc-300">
-              Prepay lunch, dinner, or both for exam week. Auto-generate your meal calendar and
-              skip or reschedule eligible meals before the 2-hour cutoff.
+            <p className="mt-0.5 text-[14px] font-semibold text-[#686B78]">
+              5 or 7-day lunch &amp; dinner calendar
             </p>
+            <div className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#E8F7F0] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#1BA672]">
+              FROM {formatInr(54900)} • 2H SKIP CUTOFF
+            </div>
           </div>
-          <div className="relative z-10 mt-6 flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-300">
-              Starting from <strong className="text-white tabular-nums">{formatInr(54900)}</strong> (Demo)
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-zinc-950 transition group-hover:bg-amber-300">
-              Choose Plan <ArrowRight className="h-3.5 w-3.5" />
+          <div className="relative z-10 mt-5 flex items-center gap-2 text-[13px] font-extrabold text-[#FF5200]">
+            <span>Choose a plan</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FF5200] text-white transition group-hover:translate-x-0.5">
+              <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </div>
-          <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#EA580C]/20" />
+          <img
+            src="/images/hero-mealpass.jpg"
+            alt="Exam Week Meal Pass"
+            className="pointer-events-none absolute -right-5 -bottom-5 h-36 w-36 rounded-full object-cover shadow-sm sm:h-40 sm:w-40"
+          />
         </Link>
       </section>
 
-      {/* Upcoming Order + Active Meal Pass Snapshot */}
+      {/* "What's on your mind?" circular food strip */}
+      <section className="border-b border-[#E9E9EB] pb-8">
+        <h2 className="mb-5 font-display text-[22px] font-extrabold text-[#02060C]">
+          What&apos;s on your mind?
+        </h2>
+        <div className="no-scrollbar flex gap-6 overflow-x-auto pb-1">
+          {MIND_CATEGORIES.map((cat) => (
+            <Link
+              key={cat.label}
+              to={`/student/campusslot?q=${encodeURIComponent(cat.query)}`}
+              className="group flex shrink-0 flex-col items-center gap-2.5"
+            >
+              <div className="h-[104px] w-[104px] overflow-hidden rounded-full bg-[#F2F2F3] shadow-xs transition group-hover:scale-105">
+                <img
+                  src={cat.image}
+                  alt={cat.label}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <span className="text-[14px] font-bold text-[#3D4152] group-hover:text-[#FF5200]">
+                {cat.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Tomorrow Delivery Slots Row */}
+      <section className="border-b border-[#E9E9EB] pb-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-[22px] font-extrabold text-[#02060C]">
+              Open CampusSlots for {studentProfile?.hostelName.split('—')[0].trim()}
+            </h2>
+            <p className="text-[13px] font-medium text-[#686B78]">
+              {formatDateShort(tomorrowKey)} • Real-time counts from shared bookings (demo data)
+            </p>
+          </div>
+          <ProvenanceBadge kind="demo" label="Demo slot counts" />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(slotsQuery.data?.slots ?? []).map((slot) => {
+            const pct = Math.min(100, Math.round((slot.reservedCount / slot.capacity) * 100));
+            const isFull = slot.status === 'full';
+            return (
+              <Link
+                key={slot.id}
+                to="/student/campusslot"
+                className="group rounded-2xl border border-[#E9E9EB] bg-white p-4 transition hover:border-[#FF5200]"
+              >
+                <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wide">
+                  <span className="flex items-center gap-1 text-[#FF5200]">
+                    <Clock className="h-3.5 w-3.5" /> {slot.mealPeriod}
+                  </span>
+                  <span className={isFull ? 'text-[#E43B4F]' : 'text-[#1BA672]'}>
+                    {isFull ? 'FULL' : `${slot.remainingCapacity} LEFT`}
+                  </span>
+                </div>
+                <div className="mt-1.5 text-[16px] font-extrabold text-[#02060C] tabular-nums">
+                  {slot.label}
+                </div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#F2F2F3]">
+                  <div
+                    className={`h-full rounded-full ${isFull ? 'bg-[#E43B4F]' : 'bg-[#1BA672]'}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <div className="mt-1.5 text-[11px] font-semibold text-[#686B78] tabular-nums">
+                  {slot.reservedCount} / {slot.capacity} booked (demo)
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Swiggy-style Restaurant Grid with full-bleed food photos */}
+      <section className="border-b border-[#E9E9EB] pb-9">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-[22px] font-extrabold text-[#02060C]">
+            Top campus kitchens near {studentProfile?.hostelName.split('—')[0].trim()}
+          </h2>
+          <ProvenanceBadge kind="demo" label="Demo restaurant data" />
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {(restaurantsQuery.data?.restaurants ?? []).map((r, idx) => (
+            <Link
+              key={r.id}
+              to={`/student/campusslot?restaurant=${r.id}`}
+              className="group block transition duration-150 hover:scale-[0.98]"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#F2F2F3]">
+                <img
+                  src={getRestaurantImage(r.id)}
+                  alt={r.name}
+                  className="h-full w-full object-cover"
+                />
+                <div className="sw-photo-overlay absolute inset-0" />
+                <div className="absolute right-3 bottom-2.5 left-3 flex items-end justify-between">
+                  <span className="font-display text-[17px] font-black uppercase tracking-tight text-white drop-shadow">
+                    {idx % 2 === 0 ? 'SLOTS OPEN' : 'PASS ELIGIBLE'}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3 space-y-0.5 px-1">
+                <h3 className="truncate text-[17px] font-bold text-[#02060C] group-hover:text-[#FF5200]">
+                  {r.name}
+                </h3>
+                <div className="flex items-center gap-1.5 text-[14px] font-bold text-[#02060C]">
+                  <RatingBadge rating={r.rating} />
+                  <span>•</span>
+                  <span className="tabular-nums">{r.prepTimeMinutes}–{r.prepTimeMinutes + 8} mins</span>
+                </div>
+                <p className="truncate text-[13px] font-medium text-[#686B78]">{r.cuisine}</p>
+                <p className="truncate text-[13px] text-[#686B78]">{r.pickupLocation}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Compact Upcoming Order + Active Meal Pass Strip */}
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
+        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-bold text-zinc-900">Upcoming Scheduled Orders</h3>
-            <Link to="/student/orders" className="text-xs font-semibold text-[#EA580C] hover:underline">
-              View all
+            <h3 className="text-[16px] font-extrabold text-[#02060C]">Your Upcoming Orders</h3>
+            <Link
+              to="/student/orders"
+              className="inline-flex items-center text-[13px] font-bold text-[#FF5200] hover:underline"
+            >
+              See all <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
           {upcomingOrders.length === 0 ? (
-            <p className="py-4 text-sm text-zinc-500">
-              No upcoming CampusSlot orders yet. Book your next delivery window above!
+            <p className="py-3 text-[13px] text-[#686B78]">
+              No active bookings right now. Pick a kitchen above to reserve a slot.
             </p>
           ) : (
             <div className="space-y-2.5">
               {upcomingOrders.slice(0, 2).map((order) => (
                 <div
                   key={order.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#F1ECE4] bg-[#FAF8F5] p-3"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-[#F2F2F3] p-3.5"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-zinc-900 tabular-nums">
+                      <span className="text-[12px] font-extrabold text-[#02060C] tabular-nums">
                         {order.bookingRef}
                       </span>
-                      <span className="truncate text-sm font-semibold text-zinc-800">
+                      <span className="truncate text-[14px] font-bold text-[#02060C]">
                         {order.restaurantName}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-xs text-zinc-500">
+                    <p className="mt-0.5 text-[12px] text-[#686B78]">
                       {order.slotServiceDate} • {order.slotLabel} • {order.hostelName}
-                    </div>
+                    </p>
                   </div>
                   <OrderStatusBadge status={order.status} />
                 </div>
@@ -178,141 +288,48 @@ export default function StudentHomePage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
+        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-bold text-zinc-900">Active Meal Pass</h3>
-            <Link to="/student/calendar" className="text-xs font-semibold text-[#EA580C] hover:underline">
-              Open calendar
+            <h3 className="text-[16px] font-extrabold text-[#02060C]">Active Meal Pass</h3>
+            <Link
+              to="/student/calendar"
+              className="inline-flex items-center text-[13px] font-bold text-[#FF5200] hover:underline"
+            >
+              Calendar <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
           {activePass ? (
-            <div className="rounded-xl border border-[#F1ECE4] bg-[#FAF8F5] p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded bg-zinc-900 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                      {activePass.passCode}
-                    </span>
-                    <span className="text-sm font-bold text-zinc-900">
-                      {activePass.planDays}-Day {activePass.mealSelection.toUpperCase()}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-zinc-600">
-                    {activePass.restaurantName} • {activePass.startDate} to {activePass.endDate}
-                  </p>
+            <div className="flex items-center justify-between gap-4 rounded-xl bg-[#F2F2F3] p-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Ticket className="h-4 w-4 text-[#FF5200]" />
+                  <span className="text-[13px] font-extrabold text-[#02060C] tabular-nums">
+                    {activePass.passCode}
+                  </span>
+                  <span className="rounded bg-[#E8F7F0] px-2 py-0.5 text-[10px] font-extrabold text-[#1BA672] uppercase">
+                    Active
+                  </span>
                 </div>
-                <div className="text-right">
-                  <div className="text-2xl font-extrabold text-[#EA580C] tabular-nums">
-                    {activePass.remainingEntitlements}
-                  </div>
-                  <div className="text-[11px] font-medium text-zinc-500">meals left</div>
+                <div className="mt-1 text-[14px] font-bold text-[#02060C]">
+                  {activePass.planDays}-Day {activePass.mealSelection.toUpperCase()} • {activePass.restaurantName}
+                </div>
+                <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[#686B78]">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  {activePass.startDate} to {activePass.endDate} • {activePass.skippedCount} skipped
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-[#EAE4DC] pt-3 text-xs text-zinc-600">
-                <span>Skipped: {activePass.skippedCount} (history kept)</span>
-                <Link
-                  to="/student/calendar"
-                  className="inline-flex items-center gap-1 font-semibold text-[#C2410C] hover:underline"
-                >
-                  <CalendarDays className="h-3.5 w-3.5" /> Manage schedule
-                </Link>
+              <div className="text-right">
+                <div className="text-[28px] font-black leading-none text-[#1BA672] tabular-nums">
+                  {activePass.remainingEntitlements}
+                </div>
+                <div className="mt-1 text-[10px] font-bold uppercase text-[#686B78]">left</div>
               </div>
             </div>
           ) : (
-            <p className="py-4 text-sm text-zinc-500">
-              No active Exam Week Meal Pass. Choose a 5-day or 7-day plan to automate your meals.
+            <p className="py-3 text-[13px] text-[#686B78]">
+              No active pass yet. Save exam-week effort with a 5-day or 7-day meal schedule.
             </p>
           )}
-        </div>
-      </section>
-
-      {/* Tomorrow Delivery Window Availability */}
-      <section>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-lg font-bold text-zinc-900">
-              Tomorrow&apos;s Delivery Windows at {studentProfile?.hostelName}
-            </h3>
-            <p className="text-xs text-zinc-500">
-              {formatDateShort(tomorrowKey)} • Counts include persisted CampusSlot &amp; Meal Pass reservations
-            </p>
-          </div>
-          <ProvenanceBadge kind="demo" label="Demo slot counts" />
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {(slotsQuery.data?.slots ?? []).map((slot) => {
-            const pct = Math.min(100, Math.round((slot.reservedCount / slot.capacity) * 100));
-            return (
-              <Link
-                key={slot.id}
-                to="/student/campusslot"
-                className="rounded-2xl border border-[#EAE4DC] bg-white p-4 transition hover:border-[#EA580C]/50"
-              >
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-[#C2410C] uppercase">{slot.mealPeriod}</span>
-                  <span className={slot.status === 'full' ? 'text-rose-600' : 'text-emerald-700'}>
-                    {slot.status === 'full' ? 'Full' : `${slot.remainingCapacity} left`}
-                  </span>
-                </div>
-                <div className="mt-1 text-base font-bold text-zinc-900 tabular-nums">
-                  {slot.label}
-                </div>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#F1ECE4]">
-                  <div
-                    className={`h-full rounded-full ${slot.status === 'full' ? 'bg-rose-500' : 'bg-[#EA580C]'}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-                <div className="mt-1.5 text-[11px] text-zinc-500 tabular-nums">
-                  {slot.reservedCount} / {slot.capacity} booked (demo count)
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Restaurant Discovery */}
-      <section>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Utensils className="h-4 w-4 text-[#EA580C]" />
-            <h3 className="text-lg font-bold text-zinc-900">Campus Restaurants</h3>
-          </div>
-          <span className="text-xs text-zinc-500">Demo partner catalog — ready for future Swiggy MCP binding</span>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {(restaurantsQuery.data?.restaurants ?? []).map((r) => (
-            <Link
-              key={r.id}
-              to={`/student/campusslot?restaurant=${r.id}`}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-[#EAE4DC] bg-white transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div
-                className="flex h-24 items-end justify-between p-4 text-white"
-                style={{
-                  background: `linear-gradient(135deg, ${r.imageAccent}, ${r.imageAccent}CC)`,
-                }}
-              >
-                <span className="rounded-full bg-black/20 px-2 py-0.5 text-[10px] font-semibold uppercase backdrop-blur">
-                  Demo data
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-zinc-900 tabular-nums">
-                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                  {r.rating.toFixed(1)}
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col p-4">
-                <h4 className="font-bold text-zinc-900 group-hover:text-[#EA580C]">{r.name}</h4>
-                <p className="mt-0.5 text-xs font-medium text-zinc-500">{r.cuisine}</p>
-                <p className="mt-2 line-clamp-2 flex-1 text-xs text-zinc-600">{r.description}</p>
-                <div className="mt-3 flex items-center justify-between border-t border-[#F1ECE4] pt-2.5 text-[11px] text-zinc-500">
-                  <span>Prep ~{r.prepTimeMinutes}m</span>
-                  <span className="font-semibold text-[#C2410C]">Browse menu →</span>
-                </div>
-              </div>
-            </Link>
-          ))}
         </div>
       </section>
     </div>

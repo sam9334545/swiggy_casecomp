@@ -69,16 +69,16 @@ export default function StudentProfilePage() {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       <div className="lg:col-span-7">
-        <form onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-[#EAE4DC] bg-white p-6">
-          <div className="flex items-center gap-3 border-b border-[#F1ECE4] pb-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF4ED] text-[#EA580C]">
+        <form onSubmit={onSubmit} className="space-y-5 rounded-3xl border border-[#E9E9EB] bg-white p-6">
+          <div className="flex items-center gap-3 border-b border-[#E9E9EB] pb-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF3EC] text-[#FF5200]">
               <User className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-display text-xl font-extrabold text-zinc-900">
+              <h1 className="font-display text-xl font-extrabold text-[#02060C]">
                 Student Profile &amp; Preferences
               </h1>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-[#686B78]">
                 {studentProfile?.campusName} • {studentProfile?.email}
               </p>
             </div>
@@ -101,7 +101,7 @@ export default function StudentProfilePage() {
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-xl border border-[#DDD5CA] px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+                className="w-full rounded-xl border border-[#D4D5D9] px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
               />
             </div>
             <div>
@@ -113,7 +113,7 @@ export default function StudentProfilePage() {
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-xl border border-[#DDD5CA] px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+                className="w-full rounded-xl border border-[#D4D5D9] px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
               />
             </div>
           </div>
@@ -127,7 +127,7 @@ export default function StudentProfilePage() {
                 id="prof-hostel"
                 value={hostelId}
                 onChange={(e) => setHostelId(e.target.value)}
-                className="w-full rounded-xl border border-[#DDD5CA] bg-white px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+                className="w-full rounded-xl border border-[#D4D5D9] bg-white px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
               >
                 {(hostelsQuery.data?.deliveryPoints ?? []).map((h) => (
                   <option key={h.id} value={h.id}>
@@ -144,7 +144,7 @@ export default function StudentProfilePage() {
                 id="prof-spice"
                 value={spicePreference}
                 onChange={(e) => setSpicePreference(e.target.value as 'mild' | 'medium' | 'spicy')}
-                className="w-full rounded-xl border border-[#DDD5CA] bg-white px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+                className="w-full rounded-xl border border-[#D4D5D9] bg-white px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
               >
                 <option value="mild">Mild</option>
                 <option value="medium">Medium</option>
@@ -165,8 +165,8 @@ export default function StudentProfilePage() {
                     onClick={() => toggleDiet(tag)}
                     className={`rounded-full border px-3 py-1 text-xs font-medium capitalize transition ${
                       active
-                        ? 'border-[#EA580C] bg-[#FFF4ED] text-[#9A3412]'
-                        : 'border-[#EAE4DC] bg-white text-zinc-600'
+                        ? 'border-[#FF5200] bg-[#FFF3EC] text-[#CC4200]'
+                        : 'border-[#E9E9EB] bg-white text-[#686B78]'
                     }`}
                   >
                     {tag}
@@ -186,14 +186,14 @@ export default function StudentProfilePage() {
               value={allergies}
               onChange={(e) => setAllergies(e.target.value)}
               placeholder="e.g., Peanuts, Dairy, None"
-              className="w-full rounded-xl border border-[#DDD5CA] px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+              className="w-full rounded-xl border border-[#D4D5D9] px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
             />
           </div>
 
           <button
             type="submit"
             disabled={saveMutation.isPending}
-            className="rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#C2410C] disabled:opacity-60"
+            className="rounded-xl bg-[#FF5200] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E04800] disabled:opacity-60"
           >
             {saveMutation.isPending ? 'Saving...' : 'Save Preferences'}
           </button>
@@ -201,18 +201,18 @@ export default function StudentProfilePage() {
       </div>
 
       <div className="lg:col-span-5">
-        <div className="rounded-3xl border border-[#EAE4DC] bg-white p-6">
+        <div className="rounded-3xl border border-[#E9E9EB] bg-white p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-bold text-zinc-900">
-              <CreditCard className="h-4 w-4 text-[#EA580C]" /> Payment History
+            <h2 className="flex items-center gap-2 text-base font-bold text-[#02060C]">
+              <CreditCard className="h-4 w-4 text-[#FF5200]" /> Payment History
             </h2>
             <ProvenanceBadge kind="simulated" label="Demo payments" />
           </div>
           <div className="space-y-2.5">
             {(paymentsQuery.data?.payments ?? []).map((p) => (
-              <div key={p.id} className="rounded-xl border border-[#F1ECE4] bg-[#FAF8F5] p-3 text-xs">
+              <div key={p.id} className="rounded-xl border border-[#E9E9EB] bg-[#F2F2F3] p-3 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-zinc-900 tabular-nums">
+                  <span className="font-bold text-[#02060C] tabular-nums">
                     {formatInr(p.amountMinor)}
                   </span>
                   <span
@@ -225,7 +225,7 @@ export default function StudentProfilePage() {
                     {p.status}
                   </span>
                 </div>
-                <div className="mt-1 text-zinc-500">
+                <div className="mt-1 text-[#686B78]">
                   Ref: {p.providerPaymentId ?? 'N/A (failed)'} •{' '}
                   {formatDateTimeInTz(p.createdAt, studentProfile?.campusTimezone ?? 'Asia/Kolkata')}
                 </div>

@@ -92,10 +92,10 @@ export function RestaurantOverviewSection() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-zinc-900 sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold text-[#02060C] sm:text-3xl">
             {data.restaurant.name}
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-[#686B78]">
             {data.restaurant.cuisine} • Pickup: {data.restaurant.pickupLocation}
           </p>
         </div>
@@ -103,18 +103,18 @@ export function RestaurantOverviewSection() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard label="Orders Today" value={m.ordersToday} sub="Confirmed CampusSlot" accent="text-zinc-900" />
-        <KpiCard label="Awaiting Action" value={m.pendingActions} sub="Need accept / reject" accent="text-[#EA580C]" />
+        <KpiCard label="Orders Today" value={m.ordersToday} sub="Confirmed CampusSlot" accent="text-[#02060C]" />
+        <KpiCard label="Awaiting Action" value={m.pendingActions} sub="Need accept / reject" accent="text-[#FF5200]" />
         <KpiCard label="Preparing / Ready" value={`${m.preparingCount} / ${m.readyCount}`} sub="Kitchen queue" accent="text-emerald-700" />
         <KpiCard label="Upcoming Pass Meals" value={m.upcomingPassMeals} sub={`${m.activeMealPasses} active passes • ${m.skippedPassMeals} skipped`} accent="text-sky-700" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5 lg:col-span-7">
+        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5 lg:col-span-7">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-zinc-900">Confirmed vs Forecast Demand by Slot</h2>
-              <p className="text-xs text-zinc-500">Confirmed bookings kept strictly separate from heuristic forecast</p>
+              <h2 className="text-base font-bold text-[#02060C]">Confirmed vs Forecast Demand by Slot</h2>
+              <p className="text-xs text-[#686B78]">Confirmed bookings kept strictly separate from heuristic forecast</p>
             </div>
             <div className="flex gap-1.5">
               <ProvenanceBadge kind="confirmed" />
@@ -131,29 +131,29 @@ export function RestaurantOverviewSection() {
                   'Forecast (+)': d.forecastAdditional,
                 }))}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#EAE4DC" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9E9EB" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="Confirmed" stackId="a" fill="#EA580C" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="Confirmed" stackId="a" fill="#FF5200" radius={[0, 0, 0, 0]} />
                 <Bar dataKey="Meal Pass" stackId="a" fill="#059669" radius={[0, 0, 0, 0]} />
                 <Bar dataKey="Forecast (+)" stackId="a" fill="#93C5FD" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-[11px] text-zinc-500">{data.forecastMethodology}</p>
+          <p className="mt-2 text-[11px] text-[#686B78]">{data.forecastMethodology}</p>
         </div>
 
-        <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5 lg:col-span-5">
-          <h2 className="mb-3 text-base font-bold text-zinc-900">Prep Quantities by Menu Item</h2>
+        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5 lg:col-span-5">
+          <h2 className="mb-3 text-base font-bold text-[#02060C]">Prep Quantities by Menu Item</h2>
           <div className="space-y-2.5">
             {data.menuItemQuantities.slice(0, 6).map((item) => (
               <div
                 key={item.name}
-                className="flex items-center justify-between rounded-xl border border-[#F1ECE4] bg-[#FAF8F5] px-3 py-2.5 text-xs"
+                className="flex items-center justify-between rounded-xl border border-[#E9E9EB] bg-[#F2F2F3] px-3 py-2.5 text-xs"
               >
-                <span className="font-semibold text-zinc-900">{item.name}</span>
+                <span className="font-semibold text-[#02060C]">{item.name}</span>
                 <div className="flex items-center gap-2 tabular-nums">
                   <span className="rounded bg-orange-100 px-1.5 py-0.5 font-semibold text-orange-800">
                     {item.confirmedQty} slot
@@ -243,14 +243,14 @@ export function RestaurantOrdersSection() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-zinc-900">Incoming &amp; Scheduled Orders</h1>
-        <p className="text-sm text-zinc-600">
+        <h1 className="font-display text-2xl font-extrabold text-[#02060C]">Incoming &amp; Scheduled Orders</h1>
+        <p className="text-sm text-[#686B78]">
           Grouped straight from the shared bookings table. State transitions are validated server-side.
         </p>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-2.5 rounded-2xl border border-[#EAE4DC] bg-white p-3.5">
+      <div className="flex flex-wrap gap-2.5 rounded-2xl border border-[#E9E9EB] bg-white p-3.5">
         <div className="relative min-w-[200px] flex-1">
           <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-zinc-400" />
           <input
@@ -258,14 +258,14 @@ export function RestaurantOrdersSection() {
             value={itemSearch}
             onChange={(e) => setItemSearch(e.target.value)}
             placeholder="Filter by booking ref or item name..."
-            className="w-full rounded-xl border border-[#DDD5CA] py-1.5 pr-3 pl-9 text-xs outline-none focus:border-[#EA580C]"
+            className="w-full rounded-xl border border-[#D4D5D9] py-1.5 pr-3 pl-9 text-xs outline-none focus:border-[#FF5200]"
           />
         </div>
         <select
           aria-label="Filter by hostel"
           value={hostelFilter}
           onChange={(e) => setHostelFilter(e.target.value)}
-          className="rounded-xl border border-[#DDD5CA] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#EA580C]"
+          className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#FF5200]"
         >
           <option value="">All Hostels</option>
           {(hostelsQuery.data?.deliveryPoints ?? []).map((h) => (
@@ -276,7 +276,7 @@ export function RestaurantOrdersSection() {
           aria-label="Filter by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-[#DDD5CA] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#EA580C]"
+          className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#FF5200]"
         >
           <option value="">All Statuses</option>
           <option value="booked">Booked</option>
@@ -308,27 +308,27 @@ export function RestaurantOrdersSection() {
             return (
               <div
                 key={o.id}
-                className="flex flex-col gap-3 rounded-2xl border border-[#EAE4DC] bg-white p-4 lg:flex-row lg:items-center lg:justify-between"
+                className="flex flex-col gap-3 rounded-2xl border border-[#E9E9EB] bg-white p-4 lg:flex-row lg:items-center lg:justify-between"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-zinc-900 px-2 py-0.5 text-xs font-bold text-white tabular-nums">
+                    <span className="rounded bg-[#02060C] px-2 py-0.5 text-xs font-bold text-white tabular-nums">
                       {o.bookingRef}
                     </span>
                     <OrderStatusBadge status={o.status} />
                     <span className="text-xs font-semibold text-zinc-800">{o.hostelName}</span>
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-[#686B78]">
                       • {o.slotServiceDate} • {o.slotLabel}
                     </span>
                     <ProvenanceBadge kind="demo" label="Demo" />
                   </div>
-                  <div className="text-sm font-medium text-zinc-900">
+                  <div className="text-sm font-medium text-[#02060C]">
                     {o.items.map((it) => `${it.quantity}× ${it.itemNameSnapshot}`).join(', ')}
-                    <span className="ml-2 text-xs font-bold text-zinc-500 tabular-nums">
+                    <span className="ml-2 text-xs font-bold text-[#686B78] tabular-nums">
                       ({formatInr(o.totalMinor)})
                     </span>
                   </div>
-                  <div className="text-xs text-zinc-500">
+                  <div className="text-xs text-[#686B78]">
                     Student: <strong className="text-zinc-700">{o.studentName}</strong>
                     {o.specialInstructions && (
                       <span className="ml-2 rounded bg-amber-50 px-2 py-0.5 text-amber-900">
@@ -368,7 +368,7 @@ export function RestaurantOrdersSection() {
                       type="button"
                       disabled={statusMutation.isPending}
                       onClick={() => statusMutation.mutate({ id: o.id, status: 'preparing' })}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#C2410C]"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#FF5200] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04800]"
                     >
                       <ChefHat className="h-3.5 w-3.5" /> Start Preparing
                     </button>
@@ -393,21 +393,21 @@ export function RestaurantOrdersSection() {
       {rejectTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-zinc-900">Reject Order {rejectTarget.bookingRef}</h3>
-            <p className="mt-1 text-xs text-zinc-600">
+            <h3 className="text-lg font-bold text-[#02060C]">Reject Order {rejectTarget.bookingRef}</h3>
+            <p className="mt-1 text-xs text-[#686B78]">
               A reason is required and will be shown to the student. Slot capacity will be safely released.
             </p>
             <textarea
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
-              className="mt-3 w-full rounded-xl border border-[#DDD5CA] p-3 text-sm outline-none focus:border-rose-500"
+              className="mt-3 w-full rounded-xl border border-[#D4D5D9] p-3 text-sm outline-none focus:border-rose-500"
             />
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRejectTarget(null)}
-                className="rounded-xl border border-[#DDD5CA] px-4 py-2 text-xs font-semibold text-zinc-700"
+                className="rounded-xl border border-[#D4D5D9] px-4 py-2 text-xs font-semibold text-zinc-700"
               >
                 Cancel
               </button>
@@ -438,13 +438,13 @@ export function RestaurantDemandSection() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-zinc-900">Demand &amp; Preparation Planning</h1>
-        <p className="text-sm text-zinc-600">{data.forecastMethodology}</p>
+        <h1 className="font-display text-2xl font-extrabold text-[#02060C]">Demand &amp; Preparation Planning</h1>
+        <p className="text-sm text-[#686B78]">{data.forecastMethodology}</p>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[#EAE4DC] bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-[#E9E9EB] bg-white">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#EAE4DC] bg-[#FAF8F5] text-zinc-600 uppercase">
+          <thead className="border-b border-[#E9E9EB] bg-[#F2F2F3] text-[#686B78] uppercase">
             <tr>
               <th className="px-4 py-3">Date</th>
               <th className="px-4 py-3">Delivery Window</th>
@@ -455,18 +455,18 @@ export function RestaurantDemandSection() {
               <th className="px-4 py-3 text-right">Staff/Prep Hint (Illustrative)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F1ECE4]">
+          <tbody className="divide-y divide-[#E9E9EB]">
             {data.demandBySlotAndHostel.map((row, idx) => {
               const committed = row.confirmedOrders + row.passCommitments;
               return (
-                <tr key={idx} className="hover:bg-[#FAF8F5]/60">
+                <tr key={idx} className="hover:bg-[#F2F2F3]/60">
                   <td className="px-4 py-3 font-medium text-zinc-800 tabular-nums">{row.serviceDate}</td>
-                  <td className="px-4 py-3 font-semibold text-zinc-900 tabular-nums">{row.slotLabel}</td>
+                  <td className="px-4 py-3 font-semibold text-[#02060C] tabular-nums">{row.slotLabel}</td>
                   <td className="px-4 py-3 text-zinc-700">{row.hostelName}</td>
-                  <td className="px-4 py-3 text-right font-bold text-[#C2410C] tabular-nums">{row.confirmedOrders}</td>
+                  <td className="px-4 py-3 text-right font-bold text-[#E04800] tabular-nums">{row.confirmedOrders}</td>
                   <td className="px-4 py-3 text-right font-bold text-emerald-700 tabular-nums">{row.passCommitments}</td>
                   <td className="px-4 py-3 text-right font-semibold text-sky-700 tabular-nums">+{row.forecastAdditional}</td>
-                  <td className="px-4 py-3 text-right text-zinc-500">
+                  <td className="px-4 py-3 text-right text-[#686B78]">
                     {committed >= 4 ? '2 prep cooks recommended' : '1 prep cook sufficient'}
                   </td>
                 </tr>
@@ -492,8 +492,8 @@ export function RestaurantMealPassSection() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-zinc-900">Meal Pass Commitments</h1>
-          <p className="text-sm text-zinc-600">
+          <h1 className="font-display text-2xl font-extrabold text-[#02060C]">Meal Pass Commitments</h1>
+          <p className="text-sm text-[#686B78]">
             Active exam-week subscribers, upcoming scheduled meals, and skipped/rescheduled changes.
           </p>
         </div>
@@ -502,12 +502,12 @@ export function RestaurantMealPassSection() {
 
       <div className="grid gap-3 md:grid-cols-2">
         {data.subscribers.map((s) => (
-          <div key={s.id} className="rounded-2xl border border-[#EAE4DC] bg-white p-4">
+          <div key={s.id} className="rounded-2xl border border-[#E9E9EB] bg-white p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Ticket className="h-4 w-4 text-[#EA580C]" />
-                <span className="font-bold text-zinc-900">{s.passCode}</span>
-                <span className="text-xs font-medium text-zinc-500">
+                <Ticket className="h-4 w-4 text-[#FF5200]" />
+                <span className="font-bold text-[#02060C]">{s.passCode}</span>
+                <span className="text-xs font-medium text-[#686B78]">
                   {s.planDays}d • {s.mealSelection}
                 </span>
               </div>
@@ -518,16 +518,16 @@ export function RestaurantMealPassSection() {
             <div className="mt-2 text-xs text-zinc-700">
               <strong>{s.studentName}</strong> • {s.hostelName}
             </div>
-            <div className="mt-1 text-xs text-zinc-500 tabular-nums">
+            <div className="mt-1 text-xs text-[#686B78] tabular-nums">
               {s.startDate} to {s.endDate} • {s.remainingEntitlements}/{s.totalEntitlements} remaining
             </div>
           </div>
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[#EAE4DC] bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-[#E9E9EB] bg-white">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#EAE4DC] bg-[#FAF8F5] text-zinc-600 uppercase">
+          <thead className="border-b border-[#E9E9EB] bg-[#F2F2F3] text-[#686B78] uppercase">
             <tr>
               <th className="px-4 py-3">Date &amp; Slot</th>
               <th className="px-4 py-3">Pass / Student</th>
@@ -536,15 +536,15 @@ export function RestaurantMealPassSection() {
               <th className="px-4 py-3">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F1ECE4]">
+          <tbody className="divide-y divide-[#E9E9EB]">
             {data.scheduledMeals.slice(0, 30).map((m) => (
-              <tr key={m.id} className={m.status === 'skipped' ? 'bg-zinc-50 text-zinc-500' : ''}>
+              <tr key={m.id} className={m.status === 'skipped' ? 'bg-zinc-50 text-[#686B78]' : ''}>
                 <td className="px-4 py-2.5 tabular-nums">
-                  <div className="font-semibold text-zinc-900">{m.serviceDate}</div>
+                  <div className="font-semibold text-[#02060C]">{m.serviceDate}</div>
                   <div className="text-[11px] uppercase">{m.mealPeriod} • {m.slotLabel}</div>
                 </td>
                 <td className="px-4 py-2.5">
-                  <div className="font-medium text-zinc-900">{m.studentName}</div>
+                  <div className="font-medium text-[#02060C]">{m.studentName}</div>
                   <div className="text-[11px]">{m.passCode}</div>
                 </td>
                 <td className="px-4 py-2.5">{m.hostelName}</td>
@@ -584,10 +584,10 @@ function KpiCard({
   accent: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#EAE4DC] bg-white p-4">
-      <div className="text-xs font-medium text-zinc-500">{label}</div>
+    <div className="rounded-2xl border border-[#E9E9EB] bg-white p-4">
+      <div className="text-xs font-medium text-[#686B78]">{label}</div>
       <div className={`mt-1 text-2xl font-extrabold tabular-nums ${accent}`}>{value}</div>
-      <div className="mt-1 text-[11px] text-zinc-500">{sub}</div>
+      <div className="mt-1 text-[11px] text-[#686B78]">{sub}</div>
     </div>
   );
 }

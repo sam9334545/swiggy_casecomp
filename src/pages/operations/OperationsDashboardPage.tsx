@@ -95,40 +95,40 @@ export function OpsOverviewSection() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <OpsKpi label="Total Orders" value={ov.totalOrders} sub={`${ov.campusSlotBookings} CampusSlot bookings`} />
         <OpsKpi label="Active Meal Passes" value={ov.activeMealPasses} sub={`${ov.scheduledMealsUpcoming} upcoming • ${ov.skippedMeals} skipped`} accent="text-emerald-700" />
-        <OpsKpi label="Orders Batched" value={ov.ordersGroupedIntoBatches} sub={`${ov.batchesCreated} batch(es) • avg ${ov.avgOrdersPerBatch}/batch`} accent="text-[#EA580C]" />
+        <OpsKpi label="Orders Batched" value={ov.ordersGroupedIntoBatches} sub={`${ov.batchesCreated} batch(es) • avg ${ov.avgOrdersPerBatch}/batch`} accent="text-[#FF5200]" />
         <OpsKpi label="Hostels Covered" value={ov.hostelsCovered} sub="Illustrative NIT Jamshedpur campus" accent="text-sky-700" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
+        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-zinc-900">Demand by Hostel</h2>
+            <h2 className="text-base font-bold text-[#02060C]">Demand by Hostel</h2>
             <ProvenanceBadge kind="confirmed" label="Shared DB" />
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.demandByHostel}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EAE4DC" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9E9EB" />
                 <XAxis dataKey="hostelName" tickFormatter={(v: string) => v.split('—')[0].trim()} tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="confirmedOrders" name="CampusSlot Orders" fill="#EA580C" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="confirmedOrders" name="CampusSlot Orders" fill="#FF5200" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="scheduledPassMeals" name="Scheduled Pass Meals" fill="#059669" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
+        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-zinc-900">Demand by Delivery Window</h2>
+            <h2 className="text-base font-bold text-[#02060C]">Demand by Delivery Window</h2>
             <ProvenanceBadge kind="confirmed" label="Shared DB" />
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.demandByWindow}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EAE4DC" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E9E9EB" />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
@@ -173,12 +173,12 @@ export function OpsDemandSection() {
   return (
     <div className="space-y-5">
       <PrototypeNotice variant="ops" />
-      <div className="flex flex-wrap gap-2.5 rounded-2xl border border-[#EAE4DC] bg-white p-3.5">
+      <div className="flex flex-wrap gap-2.5 rounded-2xl border border-[#E9E9EB] bg-white p-3.5">
         <select
           aria-label="Filter by restaurant"
           value={restaurantId}
           onChange={(e) => setRestaurantId(e.target.value)}
-          className="rounded-xl border border-[#DDD5CA] bg-white px-3 py-1.5 text-xs"
+          className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs"
         >
           <option value="">All Restaurants</option>
           {(restaurantsQuery.data?.restaurants ?? []).map((r) => (
@@ -189,7 +189,7 @@ export function OpsDemandSection() {
           aria-label="Filter by hostel"
           value={hostelId}
           onChange={(e) => setHostelId(e.target.value)}
-          className="rounded-xl border border-[#DDD5CA] bg-white px-3 py-1.5 text-xs"
+          className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs"
         >
           <option value="">All Hostels</option>
           {(hostelsQuery.data?.deliveryPoints ?? []).map((h) => (
@@ -200,7 +200,7 @@ export function OpsDemandSection() {
           aria-label="Filter by order status"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl border border-[#DDD5CA] bg-white px-3 py-1.5 text-xs"
+          className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs"
         >
           <option value="">All Statuses</option>
           <option value="booked">Booked</option>
@@ -216,9 +216,9 @@ export function OpsDemandSection() {
       {demandQuery.isLoading ? (
         <LoadingState label="Loading campus orders..." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#EAE4DC] bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-[#E9E9EB] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#EAE4DC] bg-[#FAF8F5] text-zinc-600 uppercase">
+            <thead className="border-b border-[#E9E9EB] bg-[#F2F2F3] text-[#686B78] uppercase">
               <tr>
                 <th className="px-4 py-3">Booking</th>
                 <th className="px-4 py-3">Restaurant</th>
@@ -229,10 +229,10 @@ export function OpsDemandSection() {
                 <th className="px-4 py-3 text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1ECE4]">
+            <tbody className="divide-y divide-[#E9E9EB]">
               {(demandQuery.data?.filteredOrders ?? []).map((o) => (
                 <tr key={o.id}>
-                  <td className="px-4 py-3 font-bold text-zinc-900 tabular-nums">{o.bookingRef}</td>
+                  <td className="px-4 py-3 font-bold text-[#02060C] tabular-nums">{o.bookingRef}</td>
                   <td className="px-4 py-3">{o.restaurantName}</td>
                   <td className="px-4 py-3">{o.hostelName}</td>
                   <td className="px-4 py-3 tabular-nums">
@@ -323,10 +323,10 @@ export function OpsBatchPlannerSection() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-zinc-900">
+          <h1 className="font-display text-2xl font-extrabold text-[#02060C]">
             Deterministic Batch Planner
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-[#686B78]">
             Conservative rule-based preview: same restaurant, same hostel, same delivery window.
             Incompatible orders are explicitly excluded with reasons.
           </p>
@@ -336,7 +336,7 @@ export function OpsBatchPlannerSection() {
             aria-label="Filter candidate restaurant"
             value={restaurantId}
             onChange={(e) => setRestaurantId(e.target.value)}
-            className="rounded-xl border border-[#DDD5CA] bg-white px-3 py-1.5 text-xs"
+            className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs"
           >
             <option value="">All Restaurants</option>
             {(restaurantsQuery.data?.restaurants ?? []).map((r) => (
@@ -347,7 +347,7 @@ export function OpsBatchPlannerSection() {
             aria-label="Filter candidate hostel"
             value={hostelId}
             onChange={(e) => setHostelId(e.target.value)}
-            className="rounded-xl border border-[#DDD5CA] bg-white px-3 py-1.5 text-xs"
+            className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs"
           >
             <option value="">All Hostels</option>
             {(hostelsQuery.data?.deliveryPoints ?? []).map((h) => (
@@ -375,16 +375,16 @@ export function OpsBatchPlannerSection() {
       ) : (
         <div className="space-y-5">
           {groups.map((g) => (
-            <div key={g.groupKey} className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1ECE4] pb-4">
+            <div key={g.groupKey} className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E9E9EB] pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg font-extrabold text-zinc-900">{g.restaurantName}</span>
+                    <span className="text-lg font-extrabold text-[#02060C]">{g.restaurantName}</span>
                     <span className="text-zinc-400">→</span>
-                    <span className="text-lg font-extrabold text-[#C2410C]">{g.hostelName}</span>
+                    <span className="text-lg font-extrabold text-[#E04800]">{g.hostelName}</span>
                     <ProvenanceBadge kind="simulated" label="Rule-based preview" />
                   </div>
-                  <p className="mt-1 text-xs text-zinc-600">
+                  <p className="mt-1 text-xs text-[#686B78]">
                     Pickup: <strong>{g.pickupLocation}</strong> • Window:{' '}
                     <strong className="tabular-nums">{g.slotServiceDate} • {g.slotLabel}</strong>
                   </p>
@@ -393,7 +393,7 @@ export function OpsBatchPlannerSection() {
                   type="button"
                   disabled={createBatchMutation.isPending}
                   onClick={() => createBatchMutation.mutate(g)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#C2410C] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#E04800] disabled:opacity-50"
                 >
                   <Layers className="h-3.5 w-3.5" />
                   Create Feasible Batch ({g.eligibleOrders.length})
@@ -411,8 +411,8 @@ export function OpsBatchPlannerSection() {
                     {g.eligibleOrders.map((o) => (
                       <div key={o.id} className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs border border-emerald-100">
                         <div>
-                          <span className="font-bold text-zinc-900 tabular-nums">{o.bookingRef}</span>
-                          <span className="ml-2 text-zinc-600">{o.studentName}</span>
+                          <span className="font-bold text-[#02060C] tabular-nums">{o.bookingRef}</span>
+                          <span className="ml-2 text-[#686B78]">{o.studentName}</span>
                         </div>
                         <OrderStatusBadge status={o.status} />
                       </div>
@@ -432,16 +432,16 @@ export function OpsBatchPlannerSection() {
                     Excluded Incompatible Orders ({g.excludedOrders.length})
                   </div>
                   {g.excludedOrders.length === 0 ? (
-                    <p className="text-xs text-zinc-500">No nearby orders excluded for this window.</p>
+                    <p className="text-xs text-[#686B78]">No nearby orders excluded for this window.</p>
                   ) : (
                     <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
                       {g.excludedOrders.map((ex) => (
                         <div key={ex.orderId} className="rounded-lg border border-rose-100 bg-white px-3 py-2 text-[11px]">
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-zinc-900 tabular-nums">
+                            <span className="font-bold text-[#02060C] tabular-nums">
                               {ex.bookingRef} — {ex.restaurantName}
                             </span>
-                            <span className="text-zinc-500">{ex.hostelName.split('—')[0]}</span>
+                            <span className="text-[#686B78]">{ex.hostelName.split('—')[0]}</span>
                           </div>
                           <div className="mt-0.5 text-rose-700">{ex.reasons.join(' • ')}</div>
                         </div>
@@ -450,7 +450,7 @@ export function OpsBatchPlannerSection() {
                   )}
                 </div>
               </div>
-              <p className="mt-3 text-[11px] text-zinc-500">{g.assumptions.join(' ')}</p>
+              <p className="mt-3 text-[11px] text-[#686B78]">{g.assumptions.join(' ')}</p>
             </div>
           ))}
         </div>
@@ -535,20 +535,20 @@ export function OpsActiveBatchesSection() {
             const nextStep = nextActionFor(b.status);
             const riderChoice = selectedRider[b.id] || availableRiders[0]?.id || '';
             return (
-              <div key={b.id} className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
+              <div key={b.id} className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-zinc-900 px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
+                      <span className="rounded bg-[#02060C] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
                         {b.batchCode}
                       </span>
                       <BatchStatusBadge status={b.status} />
                       <ProvenanceBadge kind="simulated" label="Simulated batch" />
                     </div>
-                    <h3 className="mt-2 text-base font-bold text-zinc-900">
+                    <h3 className="mt-2 text-base font-bold text-[#02060C]">
                       {b.restaurantName} → {b.hostelName}
                     </h3>
-                    <p className="text-xs text-zinc-600">
+                    <p className="text-xs text-[#686B78]">
                       {b.slotServiceDate} • {b.slotLabel} • {b.plannedOrderCount} order(s)
                     </p>
                   </div>
@@ -562,7 +562,7 @@ export function OpsActiveBatchesSection() {
                           onChange={(e) =>
                             setSelectedRider((prev) => ({ ...prev, [b.id]: e.target.value }))
                           }
-                          className="rounded-xl border border-[#DDD5CA] bg-white px-3 py-1.5 text-xs"
+                          className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs"
                         >
                           {availableRiders.map((r) => (
                             <option key={r.id} value={r.id}>
@@ -587,7 +587,7 @@ export function OpsActiveBatchesSection() {
                         type="button"
                         disabled={statusMutation.isPending}
                         onClick={() => statusMutation.mutate({ batchId: b.id, status: nextStep.next })}
-                        className="rounded-xl bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#C2410C]"
+                        className="rounded-xl bg-[#FF5200] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04800]"
                       >
                         {nextStep.label}
                       </button>
@@ -602,13 +602,13 @@ export function OpsActiveBatchesSection() {
                   </div>
                 )}
 
-                <div className="mt-3 flex flex-wrap gap-2 border-t border-[#F1ECE4] pt-3">
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-[#E9E9EB] pt-3">
                   {b.orders.map((o) => (
                     <div
                       key={o.id}
-                      className="flex items-center gap-2 rounded-lg border border-[#F1ECE4] bg-[#FAF8F5] px-2.5 py-1.5 text-xs"
+                      className="flex items-center gap-2 rounded-lg border border-[#E9E9EB] bg-[#F2F2F3] px-2.5 py-1.5 text-xs"
                     >
-                      <span className="font-bold text-zinc-900 tabular-nums">{o.bookingRef}</span>
+                      <span className="font-bold text-[#02060C] tabular-nums">{o.bookingRef}</span>
                       <OrderStatusBadge status={o.status} />
                     </div>
                   ))}
@@ -658,28 +658,28 @@ export function OpsAnalyticsSection() {
         <OpsKpi label="Conventional Trips (Hyp.)" value={sim.conventionalTrips} sub="1 order per rider trip" />
         <OpsKpi label="Batched Trips (Sim.)" value={sim.simulatedTotalTrips} sub={`${sim.tripsPotentiallyConsolidated} consolidated`} accent="text-emerald-700" />
         <OpsKpi label="Cost/Order Conventional" value={formatInr(sim.costPerOrderConventionalMinor)} sub="Illustrative assumption" />
-        <OpsKpi label="Cost/Order Batched (Sim.)" value={formatInr(sim.costPerOrderSimulatedMinor)} sub={`~${sim.estimatedPrepMinutesSaved} min prep hint`} accent="text-[#EA580C]" />
+        <OpsKpi label="Cost/Order Batched (Sim.)" value={formatInr(sim.costPerOrderSimulatedMinor)} sub={`~${sim.estimatedPrepMinutesSaved} min prep hint`} accent="text-[#FF5200]" />
       </div>
 
-      <div className="rounded-2xl border border-[#EAE4DC] bg-white p-5">
-        <h2 className="mb-3 text-base font-bold text-zinc-900">
+      <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
+        <h2 className="mb-3 text-base font-bold text-[#02060C]">
           Simulated Trip &amp; Delivery-Cost Comparison (Prototype Hypothesis)
         </h2>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={comparisonData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#EAE4DC" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E9E9EB" />
               <XAxis dataKey="model" tick={{ fontSize: 12 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar dataKey="Trips" fill="#2563EB" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Cost/Order (₹)" fill="#EA580C" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Cost/Order (₹)" fill="#FF5200" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="mt-4 rounded-xl bg-[#FAF8F5] p-3.5 text-xs text-zinc-600">
-          <div className="mb-1 font-semibold text-zinc-900">Transparent Model Assumptions</div>
+        <div className="mt-4 rounded-xl bg-[#F2F2F3] p-3.5 text-xs text-[#686B78]">
+          <div className="mb-1 font-semibold text-[#02060C]">Transparent Model Assumptions</div>
           <ul className="space-y-1">
             {sim.assumptions.map((a, idx) => (
               <li key={idx}>• {a}</li>
@@ -695,7 +695,7 @@ function OpsKpi({
   label,
   value,
   sub,
-  accent = 'text-zinc-900',
+  accent = 'text-[#02060C]',
 }: {
   label: string;
   value: string | number;
@@ -703,10 +703,10 @@ function OpsKpi({
   accent?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#EAE4DC] bg-white p-4">
-      <div className="text-xs font-medium text-zinc-500">{label}</div>
+    <div className="rounded-2xl border border-[#E9E9EB] bg-white p-4">
+      <div className="text-xs font-medium text-[#686B78]">{label}</div>
       <div className={`mt-1 text-2xl font-extrabold tabular-nums ${accent}`}>{value}</div>
-      <div className="mt-1 text-[11px] text-zinc-500">{sub}</div>
+      <div className="mt-1 text-[11px] text-[#686B78]">{sub}</div>
     </div>
   );
 }

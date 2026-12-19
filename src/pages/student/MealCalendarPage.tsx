@@ -132,7 +132,7 @@ export default function MealCalendarPage() {
         action={
           <Link
             to="/student/meal-pass"
-            className="rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-semibold text-white"
+            className="rounded-xl bg-[#FF5200] px-4 py-2 text-sm font-semibold text-white"
           >
             Explore Meal Passes
           </Link>
@@ -155,7 +155,7 @@ export default function MealCalendarPage() {
   const mealStatusStyle: Record<string, string> = {
     scheduled: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     rescheduled: 'bg-sky-50 text-sky-800 border-sky-200',
-    skipped: 'bg-zinc-100 text-zinc-600 border-zinc-200 line-through',
+    skipped: 'bg-zinc-100 text-[#686B78] border-zinc-200 line-through',
     delivered: 'bg-emerald-100 text-emerald-900 border-emerald-300',
     cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
   };
@@ -164,10 +164,10 @@ export default function MealCalendarPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-zinc-900 sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold text-[#02060C] sm:text-3xl">
             Meal Calendar
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-[#686B78]">
             Manage scheduled meals, view cutoff deadlines ({formatTimezoneAbbr(tz)}), skip or
             reschedule eligible deliveries.
           </p>
@@ -176,7 +176,7 @@ export default function MealCalendarPage() {
           aria-label="Select meal pass"
           value={selectedPassId}
           onChange={(e) => setSearchParams({ pass: e.target.value })}
-          className="rounded-xl border border-[#DDD5CA] bg-white px-3.5 py-2 text-sm font-semibold outline-none focus:border-[#EA580C]"
+          className="rounded-xl border border-[#D4D5D9] bg-white px-3.5 py-2 text-sm font-semibold outline-none focus:border-[#FF5200]"
         >
           {passes.map((p) => (
             <option key={p.id} value={p.id}>
@@ -196,34 +196,34 @@ export default function MealCalendarPage() {
       )}
 
       {activePass && (
-        <div className="grid gap-4 rounded-3xl border border-[#EAE4DC] bg-white p-5 sm:grid-cols-4 sm:items-center">
+        <div className="grid gap-4 rounded-3xl border border-[#E9E9EB] bg-white p-5 sm:grid-cols-4 sm:items-center">
           <div className="sm:col-span-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-zinc-900 px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
+              <span className="rounded bg-[#02060C] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums">
                 {activePass.passCode}
               </span>
-              <span className="text-base font-extrabold text-zinc-900">
+              <span className="text-base font-extrabold text-[#02060C]">
                 {activePass.planDays}-Day {activePass.mealSelection.toUpperCase()}
               </span>
               <ProvenanceBadge kind="simulated" label="Demo pass" />
             </div>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p className="mt-1 text-xs text-[#686B78]">
               {activePass.restaurantName} • {activePass.hostelName} • Valid {activePass.startDate} to{' '}
               {activePass.endDate}
             </p>
           </div>
           <div className="flex items-center gap-6">
             <div>
-              <div className="text-2xl font-extrabold text-[#EA580C] tabular-nums">
+              <div className="text-2xl font-extrabold text-[#FF5200] tabular-nums">
                 {activePass.remainingEntitlements}
               </div>
-              <div className="text-[11px] font-medium text-zinc-500">remaining</div>
+              <div className="text-[11px] font-medium text-[#686B78]">remaining</div>
             </div>
             <div>
               <div className="text-2xl font-extrabold text-zinc-700 tabular-nums">
                 {activePass.skippedCount}
               </div>
-              <div className="text-[11px] font-medium text-zinc-500">skipped</div>
+              <div className="text-[11px] font-medium text-[#686B78]">skipped</div>
             </div>
           </div>
           <div className="flex justify-start sm:justify-end">
@@ -231,7 +231,7 @@ export default function MealCalendarPage() {
               type="button"
               disabled={pauseMutation.isPending}
               onClick={() => pauseMutation.mutate(activePass.status === 'active' ? 'pause' : 'resume')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD5CA] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:border-[#EA580C]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4D5D9] bg-[#F2F2F3] px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:border-[#FF5200]"
             >
               {activePass.status === 'active' ? (
                 <>
@@ -252,10 +252,10 @@ export default function MealCalendarPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from(byDate.entries()).map(([dateKey, dayMeals]) => (
-            <div key={dateKey} className="rounded-2xl border border-[#EAE4DC] bg-white p-4">
-              <div className="mb-3 flex items-center gap-2 border-b border-[#F1ECE4] pb-2">
-                <CalendarDays className="h-4 w-4 text-[#EA580C]" />
-                <span className="text-sm font-bold text-zinc-900">{formatDateShort(dateKey)}</span>
+            <div key={dateKey} className="rounded-2xl border border-[#E9E9EB] bg-white p-4">
+              <div className="mb-3 flex items-center gap-2 border-b border-[#E9E9EB] pb-2">
+                <CalendarDays className="h-4 w-4 text-[#FF5200]" />
+                <span className="text-sm font-bold text-[#02060C]">{formatDateShort(dateKey)}</span>
                 <span className="ml-auto text-[11px] text-zinc-400 tabular-nums">{dateKey}</span>
               </div>
               <div className="space-y-3">
@@ -267,11 +267,11 @@ export default function MealCalendarPage() {
                     <div
                       key={m.id}
                       className={`rounded-xl border p-3 ${
-                        m.status === 'skipped' ? 'border-zinc-200 bg-zinc-50' : 'border-[#F1ECE4] bg-[#FAF8F5]'
+                        m.status === 'skipped' ? 'border-zinc-200 bg-zinc-50' : 'border-[#E9E9EB] bg-[#F2F2F3]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-bold text-[#C2410C] uppercase">
+                        <span className="text-[11px] font-bold text-[#E04800] uppercase">
                           {m.mealPeriod} • {m.slotLabel}
                         </span>
                         <span
@@ -282,13 +282,13 @@ export default function MealCalendarPage() {
                           {m.status}
                         </span>
                       </div>
-                      <div className="mt-1 text-sm font-bold text-zinc-900">{m.mealNameSnapshot}</div>
-                      <div className="mt-1 flex items-center gap-1 text-[11px] text-zinc-500">
+                      <div className="mt-1 text-sm font-bold text-[#02060C]">{m.mealNameSnapshot}</div>
+                      <div className="mt-1 flex items-center gap-1 text-[11px] text-[#686B78]">
                         <Clock className="h-3 w-3" />
                         Cutoff: {formatDateTimeInTz(m.cutoffAt, tz)} {formatTimezoneAbbr(tz)}
                       </div>
                       {m.skipReason && (
-                        <p className="mt-1.5 text-[11px] italic text-zinc-500">
+                        <p className="mt-1.5 text-[11px] italic text-[#686B78]">
                           Skip reason: {m.skipReason}
                         </p>
                       )}
@@ -306,7 +306,7 @@ export default function MealCalendarPage() {
                               setActionSuccess(null);
                               setSkipModalMeal(m);
                             }}
-                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#DDD5CA] bg-white px-2 py-1.5 text-[11px] font-semibold text-zinc-700 hover:border-rose-400 hover:text-rose-700"
+                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#D4D5D9] bg-white px-2 py-1.5 text-[11px] font-semibold text-zinc-700 hover:border-rose-400 hover:text-rose-700"
                           >
                             <SkipForward className="h-3 w-3" />
                             {cutoffPassed ? 'Skip (Closed)' : 'Skip'}
@@ -318,7 +318,7 @@ export default function MealCalendarPage() {
                               setActionSuccess(null);
                               setRescheduleMeal(m);
                             }}
-                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#DDD5CA] bg-white px-2 py-1.5 text-[11px] font-semibold text-zinc-700 hover:border-sky-400 hover:text-sky-700"
+                            className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#D4D5D9] bg-white px-2 py-1.5 text-[11px] font-semibold text-zinc-700 hover:border-sky-400 hover:text-sky-700"
                           >
                             <RefreshCw className="h-3 w-3" />
                             Reschedule
@@ -338,8 +338,8 @@ export default function MealCalendarPage() {
       {skipModalMeal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-zinc-900">Skip Scheduled Meal?</h3>
-            <p className="mt-1 text-xs text-zinc-600">
+            <h3 className="text-lg font-bold text-[#02060C]">Skip Scheduled Meal?</h3>
+            <p className="mt-1 text-xs text-[#686B78]">
               {skipModalMeal.serviceDate} • {skipModalMeal.mealPeriod.toUpperCase()} —{' '}
               <strong>{skipModalMeal.mealNameSnapshot}</strong>. The historical record is preserved
               and your remaining balance updates exactly once.
@@ -352,13 +352,13 @@ export default function MealCalendarPage() {
               type="text"
               value={skipReason}
               onChange={(e) => setSkipReason(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#DDD5CA] px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
+              className="mt-1 w-full rounded-xl border border-[#D4D5D9] px-3 py-2 text-sm outline-none focus:border-[#FF5200]"
             />
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setSkipModalMeal(null)}
-                className="rounded-xl border border-[#DDD5CA] px-4 py-2 text-xs font-semibold text-zinc-700"
+                className="rounded-xl border border-[#D4D5D9] px-4 py-2 text-xs font-semibold text-zinc-700"
               >
                 Cancel
               </button>
@@ -379,8 +379,8 @@ export default function MealCalendarPage() {
       {rescheduleMeal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-zinc-900">Reschedule Meal</h3>
-            <p className="mt-1 text-xs text-zinc-600">
+            <h3 className="text-lg font-bold text-[#02060C]">Reschedule Meal</h3>
+            <p className="mt-1 text-xs text-[#686B78]">
               Move <strong>{rescheduleMeal.mealNameSnapshot}</strong> ({rescheduleMeal.serviceDate})
               to another open delivery window at {rescheduleMeal.hostelName}.
             </p>
@@ -391,7 +391,7 @@ export default function MealCalendarPage() {
               id="resched-slot"
               value={targetSlotId}
               onChange={(e) => setTargetSlotId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#DDD5CA] bg-white px-3 py-2 text-xs outline-none focus:border-[#EA580C]"
+              className="mt-1 w-full rounded-xl border border-[#D4D5D9] bg-white px-3 py-2 text-xs outline-none focus:border-[#FF5200]"
             >
               <option value="">Select an open window...</option>
               {(openSlotsQuery.data?.slots ?? [])
@@ -406,7 +406,7 @@ export default function MealCalendarPage() {
               <button
                 type="button"
                 onClick={() => setRescheduleMeal(null)}
-                className="rounded-xl border border-[#DDD5CA] px-4 py-2 text-xs font-semibold text-zinc-700"
+                className="rounded-xl border border-[#D4D5D9] px-4 py-2 text-xs font-semibold text-zinc-700"
               >
                 Cancel
               </button>
@@ -414,7 +414,7 @@ export default function MealCalendarPage() {
                 type="button"
                 disabled={!targetSlotId || rescheduleMutation.isPending}
                 onClick={() => rescheduleMutation.mutate()}
-                className="rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C2410C] disabled:opacity-50"
+                className="rounded-xl bg-[#FF5200] px-4 py-2 text-xs font-semibold text-white hover:bg-[#E04800] disabled:opacity-50"
               >
                 {rescheduleMutation.isPending ? 'Moving...' : 'Confirm Reschedule'}
               </button>
