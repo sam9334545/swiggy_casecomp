@@ -19,6 +19,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { apiRequest, ApiClientError } from '@/lib/api';
+import { notifyGuideDone } from '@/lib/guide';
 import { formatInr } from '@shared/money';
 import type {
   Batch,
@@ -305,6 +306,7 @@ export function OpsBatchPlannerSection() {
       setSuccessMsg(
         `Created batch ${data.batch.batchCode} with ${data.batch.plannedOrderCount} compatible order(s). Assign a simulated rider in Active Batches.`
       );
+      notifyGuideDone('ops-batch-created');
       void queryClient.invalidateQueries({ queryKey: ['batch-preview'] });
       void queryClient.invalidateQueries({ queryKey: ['ops-batches'] });
       void queryClient.invalidateQueries({ queryKey: ['ops-overview'] });

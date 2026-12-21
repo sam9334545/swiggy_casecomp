@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, ApiClientError, createIdempotencyKey } from '@/lib/api';
+import { notifyGuideDone } from '@/lib/guide';
 import { formatInr } from '@shared/money';
 import { addDaysToDateKey, getDateKeyInTimezone } from '@shared/dates';
 import {
@@ -59,6 +60,7 @@ function TiffinSubNav({ active }: { active: string }) {
         <Link
           key={t.key}
           to={t.to}
+          data-guide={`tiffin-tab-${t.key}`}
           className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-bold transition ${
             active === t.key
               ? 'bg-[#FF5200] text-white'
@@ -241,8 +243,8 @@ export function TiffinHubPage() {
           </Link>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {topProviders.map((p) => (
-            <ProviderCard key={p.id} provider={p} />
+          {topProviders.map((p, idx) => (
+            <ProviderCard key={p.id} provider={p} isFirst={idx === 0} />
           ))}
         </div>
       </section>
@@ -898,6 +900,7 @@ export function TiffinCalendarPage() {
     onSuccess: () => {
       setErr(null);
       setMsg('Meal skipped before cutoff. Remaining balance updated.');
+      notifyGuideDone('tiffin-skipped');
       refresh();
     },
     onError: (e) => setErr((e as ApiClientError).message),
@@ -985,8 +988,9 @@ export function TiffinCalendarPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {meals.map((m, idx) => {
+            {meals.map((m) => {
               const canEdit = ['scheduled', 'rescheduled'].includes(m.status);
+              const firstEditableId = meals.find((x) => ['scheduled', 'rescheduled'].includes(x.status))?.id;
               return (
                 <div key={m.id} className={`rounded-2xl border p-4 ${m.status === 'skipped' ? 'border-[#E9E9EB] bg-[#F2F2F3] opacity-75' : 'border-[#E9E9EB] bg-white'}`}>
                   <div className="flex items-center justify-between text-[11px] font-bold uppercase">
@@ -999,7 +1003,7 @@ export function TiffinCalendarPage() {
                   {m.rescheduledFromDate && <div className="mt-1 text-[11px] font-semibold text-[#0284C7]">Moved from {m.rescheduledFromDate}</div>}
                   {canEdit && (
                     <div className="mt-3 flex gap-2">
-                      <button type="button" data-guide={idx === 0 || m.status === 'scheduled' ? 'tiffin-skip-first' : undefined} onClick={() => skipMut.mutate(m.id)} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#D4D5D9] py-1.5 text-[11px] font-bold text-[#3D4152] hover:border-[#E43B4F] hover:text-[#E43B4F]">
+                      <button type="button" data-guide={m.id === firstEditableId ? 'tiffin-skip-first' : undefined} onClick={() => skipMut.mutate(m.id)} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#D4D5D9] py-1.5 text-[11px] font-bold text-[#3D4152] hover:border-[#E43B4F] hover:text-[#E43B4F]">
                         <SkipForward className="h-3 w-3" /> Skip
                       </button>
                       <button type="button" onClick={() => reschedMut.mutate({ mealId: m.id, targetDate: addDaysToDateKey(m.serviceDate, 1) })} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#D4D5D9] py-1.5 text-[11px] font-bold text-[#3D4152] hover:border-[#0284C7] hover:text-[#0284C7]">
@@ -1141,6 +1145,7 @@ export function TiffinLoopPage() {
       apiRequest(`/api/tiffin/containers/${id}/return-request`, { method: 'POST', body: '{}' }),
     onSuccess: () => {
       setErr(null);
+      notifyGuideDone('tiffin-return-requested');
       void queryClient.invalidateQueries({ queryKey: ['tiffin-my-containers'] });
     },
     onError: (e) => setErr((e as ApiClientError).message),
@@ -1172,7 +1177,9 @@ export function TiffinLoopPage() {
 
         <div className="space-y-3 lg:col-span-7">
           {err && <ErrorCallout message={err} />}
-          {data.containers.map((c) => (
+          {data.containers.map((c) => {
+            const firstDeliveredId = data.containers.find((x) => x.status === 'delivered')?.id;
+            return (
             <div key={c.id} className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -1193,7 +1200,7 @@ export function TiffinLoopPage() {
                 {c.status === 'delivered' && (
                   <button
                     type="button"
-                    data-guide="tiffin-return-first"
+                    data-guide={c.id === firstDeliveredId ? 'tiffin-return-first' : undefined}
                     disabled={returnMut.isPending}
                     onClick={() => returnMut.mutate(c.id)}
                     className="rounded-xl bg-[#FF5200] px-4 py-2 text-[12px] font-extrabold text-white hover:bg-[#E04800]"
@@ -1206,7 +1213,8 @@ export function TiffinLoopPage() {
                 Deposit refund is processed only after the Tiffin Uncle confirms collection &amp; sanitization (demo rule).
               </p>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

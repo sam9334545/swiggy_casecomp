@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, Clock, Pause, Play, RefreshCw, SkipForward, Ticket } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, ApiClientError, createIdempotencyKey } from '@/lib/api';
+import { notifyGuideDone } from '@/lib/guide';
 import { formatDateShort, formatDateTimeInTz, formatTimezoneAbbr } from '@shared/dates';
 import type { DeliverySlot, MealPass, ScheduledMeal } from '@shared/types';
 import {
@@ -74,6 +75,7 @@ export default function MealCalendarPage() {
       setActionSuccess(
         `Skipped ${data.scheduledMeal.serviceDate} ${data.scheduledMeal.mealPeriod}. Remaining scheduled meals: ${data.mealPass.remainingEntitlements}. Historical record preserved.`
       );
+      notifyGuideDone('mealcal-skipped');
       void queryClient.invalidateQueries({ queryKey: ['meal-calendar', selectedPassId] });
       void queryClient.invalidateQueries({ queryKey: ['my-meal-passes'] });
       void queryClient.invalidateQueries({ queryKey: ['slots'] });
@@ -251,7 +253,11 @@ export default function MealCalendarPage() {
         <LoadingState label="Loading scheduled meals..." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from(byDate.entries()).map(([dateKey, dayMeals]) => (
+          {(() => {
+            const firstEditableId = Array.from(byDate.values())
+              .flat()
+              .find((x) => activePass?.status === 'active' && ['scheduled', 'rescheduled'].includes(x.status))?.id;
+            return Array.from(byDate.entries()).map(([dateKey, dayMeals]) => (
             <div key={dateKey} className="rounded-2xl border border-[#E9E9EB] bg-white p-4">
               <div className="mb-3 flex items-center gap-2 border-b border-[#E9E9EB] pb-2">
                 <CalendarDays className="h-4 w-4 text-[#FF5200]" />
@@ -263,6 +269,7 @@ export default function MealCalendarPage() {
                   const canModify =
                     activePass?.status === 'active' && ['scheduled', 'rescheduled'].includes(m.status);
                   const cutoffPassed = Date.now() >= new Date(m.cutoffAt).getTime();
+                  const isGuideSkip = m.id === firstEditableId;
                   return (
                     <div
                       key={m.id}
@@ -301,6 +308,7 @@ export default function MealCalendarPage() {
                         <div className="mt-2.5 flex gap-2">
                           <button
                             type="button"
+                            data-guide={isGuideSkip ? 'mealcal-skip-first' : undefined}
                             onClick={() => {
                               setActionError(null);
                               setActionSuccess(null);
@@ -330,7 +338,8 @@ export default function MealCalendarPage() {
                 })}
               </div>
             </div>
-          ))}
+            ));
+          })()}
         </div>
       )}
 

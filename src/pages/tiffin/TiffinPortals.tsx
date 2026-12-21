@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Award, CheckCircle2, Globe2, Recycle, ShieldCheck } from 'lucide-react';
 import { apiRequest, ApiClientError } from '@/lib/api';
+import { notifyGuideDone } from '@/lib/guide';
 import { formatInr } from '@shared/money';
 import {
   DAYS_OF_WEEK,
@@ -57,6 +58,7 @@ export function TiffinUncleOverviewPage() {
       }),
     onSuccess: () => {
       setErr(null);
+      notifyGuideDone('tiffin-meal-updated');
       void queryClient.invalidateQueries({ queryKey: ['tiffin-provider-dash'] });
     },
     onError: (e) => setErr((e as ApiClientError).message),
@@ -110,6 +112,7 @@ export function TiffinUncleOverviewPage() {
           <tbody className="divide-y divide-[#E9E9EB]">
             {meals.map((m) => {
               const next = nextStep[m.status];
+              const firstActionableId = meals.find((x) => Boolean(nextStep[x.status]))?.id;
               return (
                 <tr key={m.id} className={m.status === 'skipped' ? 'bg-[#F2F2F3]/60 text-[#686B78]' : ''}>
                   <td className="px-4 py-3 tabular-nums">
@@ -128,7 +131,7 @@ export function TiffinUncleOverviewPage() {
                     {next && (
                       <button
                         type="button"
-                        data-guide="tiffin-prep-first"
+                        data-guide={m.id === firstActionableId ? 'tiffin-prep-first' : undefined}
                         disabled={mealMut.isPending}
                         onClick={() => mealMut.mutate({ id: m.id, status: next })}
                         className="rounded-lg bg-[#FF5200] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#E04800]"
@@ -340,7 +343,10 @@ export function OperationsTiffinPage() {
   const approveMut = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'approve' | 'suspend' }) =>
       apiRequest(`/api/tiffin/operations/providers/${id}/${action}`, { method: 'POST', body: '{}' }),
-    onSuccess: refresh,
+    onSuccess: (_data, vars) => {
+      if (vars.action === 'approve') notifyGuideDone('ops-provider-approved');
+      refresh();
+    },
   });
 
   const hygieneMut = useMutation({

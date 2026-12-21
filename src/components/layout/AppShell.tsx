@@ -213,6 +213,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
+                  data-guide={`nav-${item.to}`}
                   className={`hidden items-center gap-1.5 text-[14px] font-semibold transition md:flex ${
                     active ? 'text-[#FF5200]' : 'text-[#3D4152] hover:text-[#FF5200]'
                   }`}
@@ -349,6 +350,7 @@ export function DashboardLayout({
                 <Link
                   key={item.to}
                   to={item.to}
+                  data-guide={`side-${item.to}`}
                   className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] font-bold transition ${
                     active
                       ? 'bg-[#FFF3EC] text-[#FF5200]'

@@ -109,12 +109,29 @@
   animation: cb-guide-ring 1.15s ease-out infinite;
 }
 
+@keyframes cb-guide-ring-done {
+  0% { box-shadow: 0 0 0 0 rgba(27, 166, 114, 0.9), 0 0 24px 6px rgba(27, 166, 114, 0.55); }
+  100% { box-shadow: 0 0 0 16px rgba(27, 166, 114, 0), 0 0 24px 6px rgba(27, 166, 114, 0.55); }
+}
+.cb-guide-ring-done {
+  border-color: #1BA672;
+  animation: cb-guide-ring-done 1.15s ease-out infinite;
+}
+
+@keyframes cb-guide-next-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.cb-guide-next-pulse {
+  animation: cb-guide-next-pulse 1.1s ease-in-out infinite;
+}
+
 @keyframes cb-bounce-tag {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-6px); }
 }
 .cb-guide-tag {
-  animation: cb-bounce-tag 0.9s ease-in-out infinite;
+  animation: cb-bounce-tag 0.85s ease-in-out infinite;
 }
 
 [data-guide-active="true"] {
@@ -142,6 +159,8 @@
   .cb-guide-teleport,
   .cb-guide-veil,
   .cb-guide-ring,
+  .cb-guide-ring-done,
+  .cb-guide-next-pulse,
   .cb-guide-tag,
   [data-guide-active="true"],
   .cb-bot-hover,

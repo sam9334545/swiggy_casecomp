@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { CheckCircle2, ChefHat, ClipboardList, Search, Ticket, XCircle } from 'lucide-react';
 import { apiRequest, ApiClientError } from '@/lib/api';
+import { notifyGuideDone } from '@/lib/guide';
 import { formatInr } from '@shared/money';
 import type { Hostel, Order } from '@shared/types';
 import {
@@ -206,6 +207,7 @@ export function RestaurantOrdersSection() {
     mutationFn: (id: string) => apiRequest(`/api/restaurant/orders/${id}/accept`, { method: 'POST' }),
     onSuccess: () => {
       setErr(null);
+      notifyGuideDone('rest-order-accepted');
       invalidateAll();
     },
     onError: (e) => setErr((e as ApiClientError).message),

@@ -1,12 +1,30 @@
 /**
- * Pure tour logic & smart placement math for the CampusBite Guardian Agent.
+ * Pure linear tour logic & smart placement math for the CampusBite Guardian Agent.
+ * Designed so even a first-time child can follow one glowing click at a time from
+ * login -> CampusSlot -> Meal Pass -> Tiffin Wala -> TiffinLoop -> Partner -> Ops.
  */
 export type GuardianMood = 'wave' | 'point' | 'cheer';
 export type GuardianMode = 'ask' | 'on' | 'off';
+export type TourRoleKey = 'student' | 'restaurant' | 'tiffin' | 'operations';
+
+export interface TourNavAction {
+  label: string;
+  to: string;
+  switchRole?: TourRoleKey;
+}
+
+export interface GuardianDoneOverride {
+  event: string;
+  title: string;
+  text: string;
+  pointerLabel?: string;
+  targets?: string[];
+}
 
 export interface GuardianScene {
   id: string;
   targets: string[];
+  pointerLabel?: string;
   title: string;
   text: string;
   mood: GuardianMood;
@@ -14,7 +32,9 @@ export interface GuardianScene {
   total: number;
   lines?: string[];
   stay?: boolean;
-  quickLinks?: Array<{ label: string; to: string }>;
+  prev?: TourNavAction;
+  next?: TourNavAction;
+  done?: GuardianDoneOverride;
 }
 
 export interface Box {
@@ -31,229 +51,367 @@ export interface Landing {
   bubble: Box;
 }
 
-export const ROBOT_SIZE = { w: 118, h: 146 };
-export const BUBBLE_SIZE = { w: 320, h: 168 };
+export const ROBOT_SIZE = { w: 112, h: 138 };
+export const BUBBLE_SIZE = { w: 332, h: 186 };
+
+export const TOUR_TOTAL = 12;
 
 export const WHY_POINTS = [
-  'CampusSlot turns scattered student rush into planned hostel delivery windows with real capacity checks.',
-  'Exam Week Meal Pass automates 5- or 7-day lunch/dinner calendars with 2-hour IST skip & reschedule rules.',
-  'Tiffin Wala connects students to verified Tiffin Uncles with weighted Tiffin Scores (0–100) and TiffinLoop steel dabbas.',
-  'Live Swiggy Food MCP connector is wired for discovery, menus, cart & tracking — with honest demo labels everywhere else.',
+  'CampusSlot turns messy lunch rush into timed hostel delivery windows with real slot limits.',
+  'Exam Week Meal Pass plans 5 or 7 days of meals with one tap and easy skipping.',
+  'Tiffin Wala brings trusted local Tiffin Uncles with Tiffin Scores (0–100) and steel dabbas.',
+  'One shared database connects Student, Restaurant, Tiffin Uncle, and Operations live.',
 ];
 
-export const QUICK_TOURS = [
-  { label: 'Student Home', to: '/student' },
-  { label: 'CampusSlot', to: '/student/campusslot' },
-  { label: 'Tiffin Wala', to: '/student/tiffin/explore' },
-  { label: 'TiffinLoop', to: '/student/tiffin/containers' },
-  { label: 'Tiffin Uncle', to: '/tiffin-uncle' },
-  { label: 'Ops Batching', to: '/operations/batch-planner' },
+export interface TourMapItem {
+  step: number;
+  label: string;
+  to: string;
+  switchRole?: TourRoleKey;
+}
+
+export const TOUR_MAP: TourMapItem[] = [
+  { step: 1, label: '1. Sign in', to: '/login' },
+  { step: 2, label: '2. Home', to: '/student', switchRole: 'student' },
+  { step: 3, label: '3. CampusSlot', to: '/student/campusslot', switchRole: 'student' },
+  { step: 4, label: '4. Live Order', to: '/student/orders', switchRole: 'student' },
+  { step: 5, label: '5. Meal Pass', to: '/student/meal-pass', switchRole: 'student' },
+  { step: 6, label: '6. Meal Calendar', to: '/student/calendar', switchRole: 'student' },
+  { step: 7, label: '7. Tiffin Uncles', to: '/student/tiffin/explore', switchRole: 'student' },
+  { step: 8, label: '8. Tiffin Calendar', to: '/student/tiffin/calendar', switchRole: 'student' },
+  { step: 9, label: '9. TiffinLoop', to: '/student/tiffin/containers', switchRole: 'student' },
+  { step: 10, label: '10. Partner Kitchen', to: '/restaurant/orders', switchRole: 'restaurant' },
+  { step: 11, label: '11. Tiffin Uncle', to: '/tiffin-uncle', switchRole: 'tiffin' },
+  { step: 12, label: '12. Ops & Batching', to: '/operations/batch-planner', switchRole: 'operations' },
 ];
+
+export function notifyGuideDone(eventKey: string): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('cb:guide-done', { detail: eventKey }));
+}
 
 export function resolveSceneForPath(pathname: string): GuardianScene {
   if (pathname === '/login') {
     return {
       id: 'login',
       targets: ['login-demo-student', 'login-explore-student'],
-      title: 'Step 1: Sign in as Student',
-      text: 'Click the highlighted "Aarav Sharma (Student)" button to enter CampusBite — no password or setup needed!',
+      pointerLabel: 'Tap here to start!',
+      title: 'Step 1: Open the Student App',
+      text: 'Tap "Aarav Sharma (Student)" on the right. No password needed!',
       mood: 'point',
       step: 1,
-      total: 6,
-      lines: [
-        'One click opens Hostel B with CampusSlot, Exam Meal Pass & Tiffin Wala.',
-        'Or choose Partner, Tiffin Uncle, or Ops Admin from the same card.',
-      ],
+      total: TOUR_TOTAL,
+      lines: ['Takes you straight into Hostel B with all 3 food features.'],
     };
   }
+
   if (pathname === '/student') {
     return {
       id: 'student-home',
-      targets: ['hero-tiffin', 'hero-campusslot'],
-      title: 'Your 3 Flagship Campus Flows',
-      text: 'CampusSlot handles scheduled orders, Meal Pass handles exam weeks, and Tiffin Wala brings everyday ghar-ka-khana.',
-      mood: 'cheer',
+      targets: ['hero-campusslot'],
+      pointerLabel: 'Tap CAMPUSSLOT!',
+      title: 'Step 2: Try CampusSlot First',
+      text: 'Tap the glowing CAMPUSSLOT card to book food for a future hostel window.',
+      mood: 'point',
       step: 2,
-      total: 6,
-      lines: [
-        'Try Tiffin Wala to browse verified Tiffin Uncles & Tiffin Scores.',
-        'Or open CampusSlot to book a future hostel delivery window.',
-      ],
-      quickLinks: [
-        { label: 'Book CampusSlot', to: '/student/campusslot' },
-        { label: 'Explore Tiffin', to: '/student/tiffin/explore' },
-      ],
+      total: TOUR_TOTAL,
+      prev: { label: 'Login', to: '/login' },
+      next: { label: 'Open CampusSlot', to: '/student/campusslot' },
     };
   }
+
   if (pathname.startsWith('/student/campusslot')) {
     return {
       id: 'campusslot',
       targets: ['slot-track-btn', 'slot-confirm-btn', 'slot-add-first'],
-      title: 'Hands-On: Book a CampusSlot',
-      text: 'Follow the glowing button: 1) Click ADD on a dish, 2) Click Pay & Confirm Slot, 3) Click Track Order!',
+      pointerLabel: 'Tap this glowing button!',
+      title: 'Step 3: Book a Real Slot',
+      text: 'Follow my finger: first tap ADD, then tap Pay & Confirm Slot, then tap Track Order!',
       mood: 'point',
       step: 3,
-      total: 6,
+      total: TOUR_TOTAL,
       lines: [
-        'Each booking reserves real slot capacity transactionally.',
-        'The same order immediately appears in Partner & Ops dashboards.',
+        'Every tap saves in the real shared database.',
+        'The same order will pop up in the kitchen dashboard!',
       ],
+      prev: { label: 'Home', to: '/student' },
+      next: { label: 'Next: Live Orders', to: '/student/orders' },
     };
   }
+
+  if (pathname.startsWith('/student/orders')) {
+    return {
+      id: 'orders',
+      targets: ['nav-/student/meal-pass', 'nav-role-switcher'],
+      pointerLabel: 'Tap Meal Pass!',
+      title: 'Step 4: Order Tracked! Now Meal Pass',
+      text: 'Your order is saved live. Tap "Meal Pass" in the top bar to plan a whole exam week!',
+      mood: 'cheer',
+      step: 4,
+      total: TOUR_TOTAL,
+      prev: { label: 'CampusSlot', to: '/student/campusslot' },
+      next: { label: 'Next: Meal Pass', to: '/student/meal-pass' },
+    };
+  }
+
   if (pathname.startsWith('/student/meal-pass')) {
     return {
       id: 'meal-pass',
       targets: ['mealpass-activate-btn'],
-      title: 'Hands-On: Exam Week Meal Pass',
-      text: 'Pick 5-day or 7-day + Lunch/Dinner, then click Activate Pass to auto-generate your meal calendar!',
-      mood: 'cheer',
-      step: 3,
-      total: 6,
-      quickLinks: [{ label: 'Explore Tiffin Wala', to: '/student/tiffin/explore' }],
+      pointerLabel: 'Tap Activate Pass!',
+      title: 'Step 5: Build Your Exam Week Plan',
+      text: 'Choose 5 or 7 days if you want, then tap the glowing Activate Pass button.',
+      mood: 'point',
+      step: 5,
+      total: TOUR_TOTAL,
+      prev: { label: 'Orders', to: '/student/orders' },
+      next: { label: 'See Calendar', to: '/student/calendar' },
     };
   }
-  if (pathname.startsWith('/student/orders')) {
+
+  if (pathname.startsWith('/student/calendar')) {
     return {
-      id: 'orders',
-      targets: ['nav-role-switcher'],
-      title: 'See Your Order Live Across Portals',
-      text: 'Open the Account menu up top and switch to Restaurant Partner (or try Tiffin Wala next!).',
-      mood: 'cheer',
-      step: 4,
-      total: 6,
-      quickLinks: [
-        { label: 'Explore Tiffin Wala', to: '/student/tiffin/explore' },
-        { label: 'Meal Pass', to: '/student/meal-pass' },
-      ],
+      id: 'meal-calendar',
+      targets: ['mealcal-skip-first', 'nav-/student/tiffin'],
+      pointerLabel: 'Try tapping Skip!',
+      title: 'Step 6: Skip a Meal Anytime',
+      text: 'Tap "Skip" on the glowing meal card to watch your meal balance update safely.',
+      mood: 'point',
+      step: 6,
+      total: TOUR_TOTAL,
+      done: {
+        event: 'mealcal-skipped',
+        title: 'Nice! Meal Skipped',
+        text: 'Balance updated and history kept! Now tap "Tiffin Wala" at the top for homemade meals.',
+        pointerLabel: 'Tap Tiffin Wala!',
+        targets: ['nav-/student/tiffin'],
+      },
+      prev: { label: 'Meal Pass', to: '/student/meal-pass' },
+      next: { label: 'Next: Tiffin Wala', to: '/student/tiffin/explore' },
     };
   }
+
+  if (pathname === '/student/tiffin' || pathname === '/student/tiffin/') {
+    return {
+      id: 'tiffin-hub',
+      targets: ['tiffin-provider-first', 'tiffin-tab-explore'],
+      pointerLabel: 'Tap a Tiffin Uncle!',
+      title: 'Step 7: Meet Tiffin Wala',
+      text: 'Tap the glowing Tiffin Uncle card to check their Tiffin Score and homemade menu.',
+      mood: 'point',
+      step: 7,
+      total: TOUR_TOTAL,
+      prev: { label: 'Meal Calendar', to: '/student/calendar' },
+      next: { label: 'Explore All', to: '/student/tiffin/explore' },
+    };
+  }
+
   if (pathname.startsWith('/student/tiffin/explore')) {
     return {
       id: 'tiffin-explore',
       targets: ['tiffin-provider-first'],
-      title: 'Pick a Verified Tiffin Uncle',
-      text: 'Click the highlighted provider card to inspect its Tiffin Score, rotating weekly menu, and trial/pass plans!',
+      pointerLabel: 'Tap this kitchen!',
+      title: 'Step 7: Pick a Verified Tiffin Uncle',
+      text: 'Only approved home kitchens show up here. Tap the glowing card to open its menu!',
       mood: 'point',
-      step: 4,
-      total: 6,
+      step: 7,
+      total: TOUR_TOTAL,
+      prev: { label: 'Meal Calendar', to: '/student/calendar' },
+      next: { label: 'Next: Tiffin Calendar', to: '/student/tiffin/calendar' },
     };
   }
-  if (pathname.startsWith('/student/tiffin/provider/')) {
+
+  if (
+    pathname.startsWith('/student/tiffin/provider/') ||
+    pathname.startsWith('/student/tiffin/subscribe/')
+  ) {
     return {
       id: 'tiffin-detail',
       targets: ['tiffin-subscribe-btn', 'tiffin-trial-btn'],
-      title: 'Hands-On: Subscribe or Try First Bite',
-      text: 'Click Subscribe (Demo Payment) to generate your Tiffin calendar + steel dabba, or click First Bite Trial to taste 1 meal!',
+      pointerLabel: 'Tap Subscribe!',
+      title: 'Step 7: Subscribe or Try 1 Meal',
+      text: 'Tap Subscribe to start a meal plan + steel dabba — or tap First Bite Trial to taste one meal!',
       mood: 'cheer',
-      step: 4,
-      total: 6,
-      quickLinks: [
-        { label: 'Tiffin Calendar', to: '/student/tiffin/calendar' },
-        { label: 'TiffinLoop', to: '/student/tiffin/containers' },
-      ],
+      step: 7,
+      total: TOUR_TOTAL,
+      prev: { label: 'All Tiffin Uncles', to: '/student/tiffin/explore' },
+      next: { label: 'Next: Tiffin Calendar', to: '/student/tiffin/calendar' },
     };
   }
+
   if (pathname.startsWith('/student/tiffin/calendar')) {
     return {
       id: 'tiffin-calendar',
-      targets: ['tiffin-skip-first', 'nav-role-switcher'],
-      title: 'Manage Your Meals',
-      text: 'Try clicking Skip on an upcoming meal — credits update instantly while keeping history safe!',
+      targets: ['tiffin-skip-first', 'tiffin-tab-containers'],
+      pointerLabel: 'Tap Skip!',
+      title: 'Step 8: Manage Your Tiffin Meals',
+      text: 'Tap "Skip" on the glowing meal — your credits update right away!',
       mood: 'point',
-      step: 5,
-      total: 6,
-      quickLinks: [{ label: 'TiffinLoop Dabba', to: '/student/tiffin/containers' }],
+      step: 8,
+      total: TOUR_TOTAL,
+      done: {
+        event: 'tiffin-skipped',
+        title: 'Awesome! Credit Saved',
+        text: 'Now tap the glowing "TiffinLoop" tab to return your reusable steel dabba!',
+        pointerLabel: 'Tap TiffinLoop!',
+        targets: ['tiffin-tab-containers'],
+      },
+      prev: { label: 'Tiffin Uncles', to: '/student/tiffin/explore' },
+      next: { label: 'Next: TiffinLoop', to: '/student/tiffin/containers' },
     };
   }
+
   if (pathname.startsWith('/student/tiffin/containers')) {
     return {
       id: 'tiffinloop',
       targets: ['tiffin-return-first', 'nav-role-switcher'],
-      title: 'Return Your Steel Tiffin',
-      text: 'Click Request Container Pickup, then switch to Tiffin Uncle Portal to complete collection & trigger deposit refund!',
+      pointerLabel: 'Tap Pickup!',
+      title: 'Step 9: Return Your Steel Dabba',
+      text: 'Tap "Request Container Pickup" so the Tiffin Uncle can collect it and refund your deposit!',
       mood: 'cheer',
-      step: 5,
-      total: 6,
-      quickLinks: [{ label: 'Tiffin Uncle Portal', to: '/tiffin-uncle/containers' }],
+      step: 9,
+      total: TOUR_TOTAL,
+      done: {
+        event: 'tiffin-return-requested',
+        title: 'Pickup Requested!',
+        text: 'Student tour complete! Next, click the orange button below to jump inside the Restaurant Kitchen!',
+        pointerLabel: 'Switch portal here',
+        targets: ['nav-role-switcher'],
+      },
+      prev: { label: 'Tiffin Calendar', to: '/student/tiffin/calendar' },
+      next: { label: 'Next: Partner Kitchen', to: '/restaurant/orders', switchRole: 'restaurant' },
     };
   }
-  if (pathname.startsWith('/student/tiffin')) {
+
+  if (pathname === '/restaurant' || pathname === '/restaurant/') {
     return {
-      id: 'tiffin-hub',
-      targets: ['tiffin-provider-first'],
-      title: 'Manage Your Tiffin Hub',
-      text: 'Click a verified Tiffin Uncle card to view its rotating menu, Tiffin Score breakdown & subscribe!',
-      mood: 'wave',
-      step: 4,
-      total: 6,
-      quickLinks: [
-        { label: 'Explore All', to: '/student/tiffin/explore' },
-        { label: 'Group Tiffin', to: '/student/tiffin/groups' },
-      ],
+      id: 'restaurant-overview',
+      targets: ['side-/restaurant/orders'],
+      pointerLabel: 'Tap Orders Queue!',
+      title: 'Step 10: Partner Kitchen Portal',
+      text: 'Tap "Orders Queue" on the left to accept the same student orders live!',
+      mood: 'point',
+      step: 10,
+      total: TOUR_TOTAL,
+      prev: { label: 'TiffinLoop', to: '/student/tiffin/containers', switchRole: 'student' },
+      next: { label: 'Open Orders Queue', to: '/restaurant/orders' },
     };
   }
+
+  if (pathname.startsWith('/restaurant')) {
+    return {
+      id: 'restaurant-orders',
+      targets: ['rest-accept-first', 'nav-role-switcher'],
+      pointerLabel: 'Tap Accept!',
+      title: 'Step 10: Accept a Live Order',
+      text: 'Tap the green "Accept" button on a queued order to start cooking!',
+      mood: 'point',
+      step: 10,
+      total: TOUR_TOTAL,
+      done: {
+        event: 'rest-order-accepted',
+        title: 'Order Accepted!',
+        text: 'The student can see this update live! Now let’s visit the Tiffin Uncle Kitchen!',
+        pointerLabel: 'Switch to Tiffin Uncle',
+        targets: ['nav-role-switcher'],
+      },
+      prev: { label: 'TiffinLoop', to: '/student/tiffin/containers', switchRole: 'student' },
+      next: { label: 'Next: Tiffin Uncle', to: '/tiffin-uncle', switchRole: 'tiffin' },
+    };
+  }
+
   if (pathname.startsWith('/tiffin-uncle')) {
     return {
       id: 'tiffin-uncle',
-      targets: ['tiffin-prep-first', 'nav-role-switcher'],
-      title: 'Hands-On: Tiffin Uncle Kitchen',
-      text: 'Click the highlighted button to advance a meal through preparing → packed → ready → dispatched → delivered!',
-      mood: 'cheer',
-      step: 5,
-      total: 6,
-      quickLinks: [
-        { label: 'Weekly Menu', to: '/tiffin-uncle/menu' },
-        { label: 'TiffinLoop Returns', to: '/tiffin-uncle/containers' },
-      ],
-    };
-  }
-  if (pathname.startsWith('/restaurant')) {
-    return {
-      id: 'restaurant',
-      targets: ['rest-accept-first', 'nav-role-switcher'],
-      title: 'Hands-On: Restaurant Partner View',
-      text: 'Click Accept on a queued CampusSlot order to move it live — then check Operations!',
+      targets: ['tiffin-prep-first', 'side-/tiffin-uncle/containers'],
+      pointerLabel: 'Tap to cook!',
+      title: 'Step 11: Tiffin Uncle Kitchen',
+      text: 'Tap the glowing orange button to move a homemade meal forward (preparing → packed → ready)!',
       mood: 'point',
-      step: 5,
-      total: 6,
-      quickLinks: [{ label: 'Operations View', to: '/operations' }],
+      step: 11,
+      total: TOUR_TOTAL,
+      done: {
+        event: 'tiffin-meal-updated',
+        title: 'Meal Moved Forward!',
+        text: 'Now let’s open Operations to group orders into a delivery batch and approve kitchens!',
+        pointerLabel: 'Switch to Ops',
+        targets: ['nav-role-switcher'],
+      },
+      prev: { label: 'Partner Kitchen', to: '/restaurant/orders', switchRole: 'restaurant' },
+      next: { label: 'Next: Ops Batching', to: '/operations/batch-planner', switchRole: 'operations' },
     };
   }
+
+  if (pathname === '/operations' || pathname === '/operations/') {
+    return {
+      id: 'ops-overview',
+      targets: ['side-/operations/batch-planner'],
+      pointerLabel: 'Tap Batch Planner!',
+      title: 'Step 12: Operations Dashboard',
+      text: 'Tap "Batch Planner" on the left to group compatible hostel orders into one trip!',
+      mood: 'point',
+      step: 12,
+      total: TOUR_TOTAL,
+      prev: { label: 'Tiffin Uncle', to: '/tiffin-uncle', switchRole: 'tiffin' },
+      next: { label: 'Open Batch Planner', to: '/operations/batch-planner' },
+    };
+  }
+
   if (pathname.startsWith('/operations/tiffin')) {
     return {
       id: 'ops-tiffin',
       targets: ['ops-approve-provider', 'nav-role-switcher'],
-      title: 'Approve a Pending Tiffin Uncle',
-      text: 'Click Approve on Shanti Home Rasoi to make it immediately discoverable by students!',
+      pointerLabel: 'Tap Approve!',
+      title: 'Bonus: Approve a New Tiffin Uncle',
+      text: 'Tap "Approve" on Shanti Home Rasoi so students can discover and subscribe to them!',
       mood: 'cheer',
-      step: 6,
-      total: 6,
+      step: 12,
+      total: TOUR_TOTAL,
+      done: {
+        event: 'ops-provider-approved',
+        title: 'Kitchen Approved!',
+        text: 'You explored the entire CampusBite × Swiggy prototype from student to operations!',
+        pointerLabel: 'All done!',
+        targets: ['nav-role-switcher'],
+      },
+      prev: { label: 'Batch Planner', to: '/operations/batch-planner' },
+      next: { label: 'Restart Tour', to: '/student', switchRole: 'student' },
     };
   }
+
   if (pathname.startsWith('/operations')) {
     return {
-      id: 'operations',
-      targets: ['ops-create-batch-first', 'nav-role-switcher'],
-      title: 'Operations & Batching (Simulated)',
-      text: 'Click Create Feasible Batch on a compatible group — incompatible orders stay excluded with reasons!',
+      id: 'ops-batch',
+      targets: ['ops-create-batch-first', 'side-/operations/tiffin'],
+      pointerLabel: 'Tap Create Batch!',
+      title: 'Step 12: Create a Delivery Batch',
+      text: 'Tap "Create Feasible Batch" to group matching orders — incompatible ones stay excluded!',
       mood: 'cheer',
-      step: 6,
-      total: 6,
-      quickLinks: [
-        { label: 'Batch Planner', to: '/operations/batch-planner' },
-        { label: 'Tiffin Wala Ops', to: '/operations/tiffin' },
-      ],
+      step: 12,
+      total: TOUR_TOTAL,
+      done: {
+        event: 'ops-batch-created',
+        title: 'Batch Created!',
+        text: 'Bonus step: tap "Tiffin Wala Ops" on the left to approve a new Tiffin Uncle!',
+        pointerLabel: 'Tap Tiffin Wala Ops!',
+        targets: ['side-/operations/tiffin'],
+      },
+      prev: { label: 'Tiffin Uncle', to: '/tiffin-uncle', switchRole: 'tiffin' },
+      next: { label: 'Bonus: Tiffin Ops', to: '/operations/tiffin' },
     };
   }
+
   return {
     id: 'default',
     targets: ['nav-role-switcher'],
-    title: 'Explore Any Role',
-    text: 'Use the account menu up top to switch seamlessly between Student, Restaurant Partner, Tiffin Uncle, and Ops Admin.',
+    pointerLabel: 'Switch portal here',
+    title: 'Pick a Stop in the Tour',
+    text: 'Tap "Tour map" below to jump to any feature in CampusBite × Swiggy.',
     mood: 'wave',
     step: 1,
-    total: 6,
+    total: TOUR_TOTAL,
     stay: true,
+    next: { label: 'Go to Student Home', to: '/student', switchRole: 'student' },
   };
 }
 
@@ -272,18 +430,18 @@ export function computeLanding(
       ...ROBOT_SIZE,
       x: clamp(
         side === 'right'
-          ? target.x + target.w + 12
+          ? target.x + target.w + 14
           : side === 'left'
-          ? target.x - ROBOT_SIZE.w - 12
+          ? target.x - ROBOT_SIZE.w - 14
           : target.x + target.w / 2 - ROBOT_SIZE.w / 2,
         view.w - ROBOT_SIZE.w
       ),
       y: clamp(
         beside
-          ? target.y + target.h / 2 - ROBOT_SIZE.h * 0.55
+          ? target.y + target.h / 2 - ROBOT_SIZE.h * 0.52
           : side === 'bottom'
-          ? target.y + target.h + 12
-          : target.y - ROBOT_SIZE.h - 12,
+          ? target.y + target.h + 18
+          : target.y - ROBOT_SIZE.h - 18,
         view.h - ROBOT_SIZE.h
       ),
     };
