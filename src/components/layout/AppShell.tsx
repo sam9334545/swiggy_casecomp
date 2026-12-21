@@ -23,6 +23,7 @@ import {
 import { useAuth, type DemoAccountKey } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { ProvenanceBadge, PrototypeNotice } from '@/components/ui/Badges';
+import { InteractiveOpsBackground } from '@/components/operations/InteractiveOpsBackground';
 
 export function BrandLogo({ inverted = false, guideId }: { inverted?: boolean; guideId?: string }) {
   return (
@@ -326,15 +327,32 @@ export function DashboardLayout({
       ? location.pathname === to
       : location.pathname.startsWith(to);
 
+  const isOps = portal === 'operations';
+
   return (
-    <div className="min-h-screen bg-[#F2F2F3]">
-      <PrototypeNotice />
-      <div className="flex min-h-[calc(100vh-30px)] flex-col md:flex-row">
-        <aside className="flex w-full flex-col border-b border-[#E9E9EB] bg-white md:w-64 md:shrink-0 md:border-r md:border-b-0">
+    <div className={`relative min-h-screen ${isOps ? 'bg-[#FFF8F3]' : 'bg-[#F2F2F3]'}`}>
+      {isOps && <InteractiveOpsBackground />}
+      <div className="relative z-10">
+        <PrototypeNotice />
+      </div>
+      <div className="relative z-10 flex min-h-[calc(100vh-30px)] flex-col md:flex-row">
+        <aside
+          className={`flex w-full flex-col border-b md:w-64 md:shrink-0 md:border-r md:border-b-0 ${
+            isOps
+              ? 'border-[#FFE4D4] bg-white/95 backdrop-blur-md'
+              : 'border-[#E9E9EB] bg-white'
+          }`}
+        >
           <div className="flex items-center justify-between px-5 py-4 md:block">
             <BrandLogo />
             <div className="md:mt-3">
-              <span className="inline-flex items-center rounded-[6px] bg-[#FFF3EC] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FF5200]">
+              <span
+                className={`inline-flex items-center rounded-[7px] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                  isOps
+                    ? 'border border-[#FFD0B5] bg-[#FFF2EA] text-[#E04800]'
+                    : 'bg-[#FFF3EC] text-[#FF5200]'
+                }`}
+              >
                 {portal === 'restaurant'
                   ? 'Partner Portal'
                   : portal === 'tiffin_uncle'
@@ -355,7 +373,11 @@ export function DashboardLayout({
                   data-guide={`side-${item.to}`}
                   className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] font-bold transition ${
                     active
-                      ? 'bg-[#FFF3EC] text-[#FF5200]'
+                      ? isOps
+                        ? 'bg-gradient-to-r from-[#FF5200] to-[#FF7B39] text-white shadow-[0_8px_20px_-8px_rgba(255,82,0,0.65)]'
+                        : 'bg-[#FFF3EC] text-[#FF5200]'
+                      : isOps
+                      ? 'text-[#3D4152] hover:bg-[#FFF2EA] hover:text-[#FF5200]'
                       : 'text-[#3D4152] hover:bg-[#F2F2F3] hover:text-[#02060C]'
                   }`}
                 >
@@ -366,14 +388,24 @@ export function DashboardLayout({
             })}
           </nav>
 
-          <div className="hidden border-t border-[#E9E9EB] p-4 text-[11px] text-[#686B78] md:block">
+          <div
+            className={`hidden border-t p-4 pb-20 text-[11px] md:block ${
+              isOps ? 'border-[#FFE8DA] text-[#6E5649]' : 'border-[#E9E9EB] text-[#686B78]'
+            }`}
+          >
             <div className="font-bold text-[#02060C]">Shared Canonical DB</div>
             <p className="mt-0.5">Live synced across Student, Partner &amp; Ops views.</p>
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sw-header-shadow sticky top-0 z-20 flex h-[64px] items-center justify-between gap-3 bg-white px-4 md:px-6">
+          <header
+            className={`sticky top-0 z-20 flex h-[64px] items-center justify-between gap-3 px-4 md:px-6 ${
+              isOps
+                ? 'border-b border-[#FFE4D4] bg-white/80 backdrop-blur-md shadow-[0_8px_24px_-18px_rgba(255,82,0,0.3)]'
+                : 'sw-header-shadow bg-white'
+            }`}
+          >
             <ProvenanceBadge
               kind={portal === 'operations' ? 'simulated' : 'demo'}
               label={portal === 'operations' ? 'Simulated dispatch' : 'Demo partner data'}

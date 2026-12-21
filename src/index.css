@@ -169,10 +169,71 @@
   .cb-bot-wave,
   .cb-bot-jab,
   .cb-bot-flame,
-  .cb-bot-beacon {
+  .cb-bot-beacon,
+  .ops-blob-a,
+  .ops-blob-b {
     animation: none;
   }
   .cb-guide-burst {
     display: none;
   }
+}
+
+/* =========================================================
+   Operations Dashboard — Swiggy Orange / Cream / White Theme
+   ========================================================= */
+.ops-interactive-bg {
+  --ops-mx: 62%;
+  --ops-my: 28%;
+  background: linear-gradient(155deg, #FFFBF7 0%, #FFF4EB 48%, #FFFFFF 100%);
+}
+
+.ops-dot-grid {
+  background-image: radial-gradient(rgba(255, 82, 0, 0.14) 1.15px, transparent 1.15px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 88% 82% at 62% 38%, #000 35%, transparent 100%);
+}
+
+.ops-spotlight {
+  background: radial-gradient(
+    540px circle at var(--ops-mx) var(--ops-my),
+    rgba(255, 82, 0, 0.13),
+    rgba(255, 166, 117, 0.08) 38%,
+    transparent 70%
+  );
+}
+
+@keyframes ops-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-36px, 28px) scale(1.08); }
+}
+
+@keyframes ops-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(42px, -24px) scale(1.06); }
+}
+
+.ops-blob-a {
+  background: radial-gradient(circle, rgba(255, 108, 43, 0.18) 0%, rgba(255, 224, 204, 0.08) 55%, transparent 72%);
+  filter: blur(20px);
+  animation: ops-drift-a 16s ease-in-out infinite;
+}
+
+.ops-blob-b {
+  background: radial-gradient(circle, rgba(255, 168, 114, 0.2) 0%, rgba(255, 236, 222, 0.09) 55%, transparent 72%);
+  filter: blur(22px);
+  animation: ops-drift-b 19s ease-in-out infinite;
+}
+
+.ops-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #FFE4D4;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px -14px rgba(255, 82, 0, 0.14), 0 2px 8px rgba(40, 20, 10, 0.03);
+  backdrop-filter: blur(8px);
+}
+
+.ops-card:hover {
+  border-color: #FFC9A8;
+  box-shadow: 0 16px 36px -14px rgba(255, 82, 0, 0.2), 0 4px 12px rgba(40, 20, 10, 0.04);
 }

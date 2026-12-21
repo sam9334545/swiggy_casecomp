@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -12,9 +14,14 @@ import {
 } from 'recharts';
 import {
   AlertTriangle,
+  Building2,
   CheckCircle2,
+  Clock,
+  Flame,
   Layers,
+  PackageCheck,
   Sparkles,
+  Ticket,
   Truck,
   UserCheck,
 } from 'lucide-react';
@@ -77,67 +84,498 @@ interface OpsOverviewData {
   };
 }
 
+function parseWindowMinutes(label: string): number {
+  const m = label.match(/(\d{1,2}):(\d{2})/);
+  if (!m) return 9999;
+  let hh = Number(m[1]);
+  const mm = Number(m[2]);
+  const isPm = /pm/i.test(label);
+  const isAm = /am/i.test(label);
+  if (isPm && hh < 12) hh += 12;
+  if (isAm && hh === 12) hh = 0;
+  return hh * 60 + mm;
+}
+
+interface ChartTooltipEntry {
+  name?: string;
+  value?: number | string;
+  color?: string;
+}
+
+function OpsChartTooltip({
+  active,
+  payload,
+  label,
+  suffix = '',
+}: {
+  active?: boolean;
+  payload?: ChartTooltipEntry[];
+  label?: string;
+  suffix?: string;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+  const numericTotal = payload.reduce((acc, p) => acc + (typeof p.value === 'number' ? p.value : 0), 0);
+  return (
+    <div className="rounded-2xl border border-[#FFD2B8] bg-white/95 px-4 py-3 text-[12px] shadow-[0_14px_34px_-12px_rgba(255,82,0,0.28)] backdrop-blur-md">
+      <div className="mb-2 border-b border-[#FFF0E6] pb-1.5 text-[12px] font-extrabold text-[#02060C]">
+        {label}
+      </div>
+      <div className="space-y-1.5">
+        {payload.map((entry, idx) => (
+          <div key={idx} className="flex items-center justify-between gap-5">
+            <span className="flex items-center gap-2 font-medium text-[#543E32]">
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ background: entry.color || '#FF5200' }}
+              />
+              {entry.name}
+            </span>
+            <span className="font-extrabold text-[#02060C] tabular-nums">
+              {entry.value}
+              {suffix}
+            </span>
+          </div>
+        ))}
+      </div>
+      {payload.length > 1 && !suffix && (
+        <div className="mt-2 flex items-center justify-between border-t border-[#FFF0E6] pt-1.5 text-[11px] font-bold text-[#E04800]">
+          <span>Combined Total</span>
+          <span className="tabular-nums">{numericTotal}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function OpsOverviewSection() {
+  const [hostelMode, setHostelMode] = useState<'grouped' | 'stacked'>('grouped');
+  const [windowMode, setWindowMode] = useState<'area' | 'bar'>('area');
+
   const opsQuery = useQuery({
     queryKey: ['ops-overview'],
     queryFn: () => apiRequest<OpsOverviewData>('/api/operations/overview'),
   });
+
+  const sortedWindows = useMemo(() => {
+    const raw = opsQuery.data?.demandByWindow ?? [];
+    return [...raw]
+      .sort((a, b) => parseWindowMinutes(a.label) - parseWindowMinutes(b.label))
+      .map((w) => ({
+        ...w,
+        total: w.confirmedOrders + w.scheduledPassMeals,
+      }));
+  }, [opsQuery.data?.demandByWindow]);
+
+  const hostelSummary = useMemo(() => {
+    const rows = opsQuery.data?.demandByHostel ?? [];
+    const totals = rows.map((h) => ({
+      ...h,
+      shortName: h.hostelName.split('—')[0].trim(),
+      total: h.confirmedOrders + h.scheduledPassMeals,
+    }));
+    const grand = totals.reduce((acc, r) => acc + r.total, 0);
+    return { rows: totals, grand };
+  }, [opsQuery.data?.demandByHostel]);
+
+  const peakWindow = useMemo(() => {
+    if (sortedWindows.length === 0) return null;
+    return sortedWindows.reduce((best, cur) => (cur.total > best.total ? cur : best));
+  }, [sortedWindows]);
 
   if (opsQuery.isLoading) return <LoadingState label="Loading campus operations overview..." />;
   if (opsQuery.error) return <ErrorCallout message={(opsQuery.error as ApiClientError).message} />;
 
   const data = opsQuery.data!;
   const ov = data.overview;
+  const totalPlannedMeals = ov.totalOrders + ov.scheduledMealsUpcoming;
 
   return (
     <div className="space-y-6">
       <PrototypeNotice variant="ops" />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <OpsKpi label="Total Orders" value={ov.totalOrders} sub={`${ov.campusSlotBookings} CampusSlot bookings`} />
-        <OpsKpi label="Active Meal Passes" value={ov.activeMealPasses} sub={`${ov.scheduledMealsUpcoming} upcoming • ${ov.skippedMeals} skipped`} accent="text-emerald-700" />
-        <OpsKpi label="Orders Batched" value={ov.ordersGroupedIntoBatches} sub={`${ov.batchesCreated} batch(es) • avg ${ov.avgOrdersPerBatch}/batch`} accent="text-[#FF5200]" />
-        <OpsKpi label="Hostels Covered" value={ov.hostelsCovered} sub="Illustrative NIT Jamshedpur campus" accent="text-sky-700" />
+      {/* Warm Swiggy-Orange Command Hero */}
+      <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#FF5200] via-[#FF6A24] to-[#FF9152] p-6 text-white shadow-[0_20px_50px_-20px_rgba(255,82,0,0.5)] sm:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-white/15 blur-2xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[#FFE3D1]/20 blur-2xl"
+        />
+        <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div>
+            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-sm">
+              <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+              Live Shared DB • Simulated Dispatch
+            </div>
+            <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
+              Campus Operations &amp; Demand Hub
+            </h1>
+            <p className="mt-1.5 max-w-xl text-[13px] font-medium text-white/90 sm:text-[14px]">
+              Real-time hostel demand, recurring meal-pass schedules, and deterministic batching readiness in one warm view.
+            </p>
+          </div>
+
+          <div className="grid shrink-0 grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="rounded-2xl border border-white/25 bg-white/15 px-4 py-3 backdrop-blur-sm">
+              <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
+                <Flame className="h-3.5 w-3.5" /> Peak Window
+              </div>
+              <div className="mt-1 text-[15px] font-black leading-tight tabular-nums">
+                {peakWindow ? peakWindow.label.replace('–', '-') : '—'}
+              </div>
+              <div className="text-[11px] text-white/80 tabular-nums">
+                {peakWindow ? `${peakWindow.total} meals` : 'No data'}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/25 bg-white/15 px-4 py-3 backdrop-blur-sm">
+              <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
+                <PackageCheck className="h-3.5 w-3.5" /> Planned
+              </div>
+              <div className="mt-1 text-[22px] font-black leading-tight tabular-nums">
+                {totalPlannedMeals}
+              </div>
+              <div className="text-[11px] text-white/80">orders + pass</div>
+            </div>
+
+            <div className="rounded-2xl border border-white/25 bg-white/15 px-4 py-3 backdrop-blur-sm">
+              <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
+                <Layers className="h-3.5 w-3.5" /> Batched
+              </div>
+              <div className="mt-1 text-[22px] font-black leading-tight tabular-nums">
+                {ov.batchesCreated}
+              </div>
+              <div className="text-[11px] text-white/80 tabular-nums">
+                avg {ov.avgOrdersPerBatch}/batch
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Unified Orange-Cream KPI Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <OpsKpi
+          icon={<PackageCheck className="h-5 w-5" />}
+          label="Total Orders"
+          value={ov.totalOrders}
+          sub={`${ov.campusSlotBookings} CampusSlot bookings`}
+          featured
+        />
+        <OpsKpi
+          icon={<Ticket className="h-5 w-5" />}
+          label="Active Meal Passes"
+          value={ov.activeMealPasses}
+          sub={`${ov.scheduledMealsUpcoming} upcoming • ${ov.skippedMeals} skipped`}
+        />
+        <OpsKpi
+          icon={<Layers className="h-5 w-5" />}
+          label="Orders Batched"
+          value={ov.ordersGroupedIntoBatches}
+          sub={`${ov.batchesCreated} batch(es) • avg ${ov.avgOrdersPerBatch}/batch`}
+        />
+        <OpsKpi
+          icon={<Building2 className="h-5 w-5" />}
+          label="Hostels Covered"
+          value={ov.hostelsCovered}
+          sub="Illustrative NIT Jamshedpur campus"
+        />
       </div>
 
+      {/* Upgraded Interactive Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#02060C]">Demand by Hostel</h2>
-            <ProvenanceBadge kind="confirmed" label="Shared DB" />
+        {/* Chart 1: Demand by Hostel */}
+        <div className="ops-card p-6 transition">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[18px] font-extrabold text-[#02060C]">
+                Demand by Hostel
+              </h2>
+              <p className="text-[12px] font-medium text-[#7A6154]">
+                CampusSlot orders vs recurring Exam Pass meals
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-xl border border-[#FFE0CC] bg-[#FFF4EC] p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setHostelMode('grouped')}
+                  className={`rounded-lg px-2.5 py-1 transition ${
+                    hostelMode === 'grouped'
+                      ? 'bg-[#FF5200] text-white shadow-xs'
+                      : 'text-[#6E5649] hover:text-[#FF5200]'
+                  }`}
+                >
+                  Grouped
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHostelMode('stacked')}
+                  className={`rounded-lg px-2.5 py-1 transition ${
+                    hostelMode === 'stacked'
+                      ? 'bg-[#FF5200] text-white shadow-xs'
+                      : 'text-[#6E5649] hover:text-[#FF5200]'
+                  }`}
+                >
+                  Stacked
+                </button>
+              </div>
+              <ProvenanceBadge kind="demo" label="Shared DB" />
+            </div>
           </div>
-          <div className="h-64">
+
+          <div className="h-[268px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.demandByHostel}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E9E9EB" />
-                <XAxis dataKey="hostelName" tickFormatter={(v: string) => v.split('—')[0].trim()} tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="confirmedOrders" name="CampusSlot Orders" fill="#FF5200" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="scheduledPassMeals" name="Scheduled Pass Meals" fill="#059669" radius={[4, 4, 0, 0]} />
+              <BarChart
+                data={hostelSummary.rows}
+                barGap={hostelMode === 'grouped' ? 6 : 0}
+                margin={{ top: 10, right: 8, left: -16, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id="opsGradOrange" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#FF5200" stopOpacity={1} />
+                    <stop offset="100%" stopColor="#FF8E52" stopOpacity={0.92} />
+                  </linearGradient>
+                  <linearGradient id="opsGradInk" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#282C3F" stopOpacity={1} />
+                    <stop offset="100%" stopColor="#5D6278" stopOpacity={0.9} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#FFE6D6" />
+                <XAxis
+                  dataKey="shortName"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fontWeight: 700, fill: '#3D4152' }}
+                  dy={8}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fontWeight: 600, fill: '#8A7164' }}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(255, 82, 0, 0.06)', radius: 10 }}
+                  content={<OpsChartTooltip />}
+                />
+                <Legend
+                  iconType="circle"
+                  iconSize={9}
+                  wrapperStyle={{ fontSize: 12, fontWeight: 600, paddingTop: 12 }}
+                />
+                <Bar
+                  dataKey="confirmedOrders"
+                  name="CampusSlot Orders"
+                  stackId={hostelMode === 'stacked' ? 'hostel' : undefined}
+                  fill="url(#opsGradOrange)"
+                  radius={hostelMode === 'stacked' ? [0, 0, 4, 4] : [10, 10, 3, 3]}
+                  maxBarSize={hostelMode === 'stacked' ? 46 : 30}
+                />
+                <Bar
+                  dataKey="scheduledPassMeals"
+                  name="Scheduled Pass Meals"
+                  stackId={hostelMode === 'stacked' ? 'hostel' : undefined}
+                  fill="url(#opsGradInk)"
+                  radius={[10, 10, 3, 3]}
+                  maxBarSize={hostelMode === 'stacked' ? 46 : 30}
+                />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+
+          {/* Hostel Share Mini-Breakdown */}
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#FFF0E6] pt-4 sm:grid-cols-4">
+            {hostelSummary.rows.map((h) => {
+              const pct = hostelSummary.grand > 0 ? Math.round((h.total / hostelSummary.grand) * 100) : 0;
+              return (
+                <div key={h.hostelId} className="rounded-xl bg-[#FFF7F2] px-3 py-2">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-[#3D4152]">
+                    <span className="truncate">{h.shortName}</span>
+                    <span className="text-[#FF5200] tabular-nums">{pct}%</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#FFE4D4]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#FF5200] to-[#FF9259] transition-all duration-500"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <div className="mt-1 text-[10px] font-semibold text-[#7A6154] tabular-nums">
+                    {h.total} meal{h.total === 1 ? '' : 's'}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#02060C]">Demand by Delivery Window</h2>
-            <ProvenanceBadge kind="confirmed" label="Shared DB" />
+        {/* Chart 2: Demand by Delivery Window (chronologically sorted!) */}
+        <div className="ops-card p-6 transition">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[18px] font-extrabold text-[#02060C]">
+                Demand by Delivery Window
+              </h2>
+              <p className="text-[12px] font-medium text-[#7A6154]">
+                Sorted chronologically to highlight peak slot clusters
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-xl border border-[#FFE0CC] bg-[#FFF4EC] p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setWindowMode('area')}
+                  className={`rounded-lg px-2.5 py-1 transition ${
+                    windowMode === 'area'
+                      ? 'bg-[#FF5200] text-white shadow-xs'
+                      : 'text-[#6E5649] hover:text-[#FF5200]'
+                  }`}
+                >
+                  Curve
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWindowMode('bar')}
+                  className={`rounded-lg px-2.5 py-1 transition ${
+                    windowMode === 'bar'
+                      ? 'bg-[#FF5200] text-white shadow-xs'
+                      : 'text-[#6E5649] hover:text-[#FF5200]'
+                  }`}
+                >
+                  Bars
+                </button>
+              </div>
+              <ProvenanceBadge kind="demo" label="Shared DB" />
+            </div>
           </div>
-          <div className="h-64">
+
+          <div className="h-[268px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.demandByWindow}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E9E9EB" />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="confirmedOrders" name="CampusSlot Orders" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="scheduledPassMeals" name="Scheduled Pass Meals" fill="#10B981" radius={[4, 4, 0, 0]} />
-              </BarChart>
+              {windowMode === 'area' ? (
+                <AreaChart data={sortedWindows} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="opsAreaOrange" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#FF5200" stopOpacity={0.34} />
+                      <stop offset="95%" stopColor="#FF5200" stopOpacity={0.02} />
+                    </linearGradient>
+                    <linearGradient id="opsAreaPeach" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#282C3F" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#282C3F" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#FFE6D6" />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fontWeight: 700, fill: '#3D4152' }}
+                    dy={8}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fontWeight: 600, fill: '#8A7164' }}
+                  />
+                  <Tooltip content={<OpsChartTooltip />} />
+                  <Legend
+                    iconType="circle"
+                    iconSize={9}
+                    wrapperStyle={{ fontSize: 12, fontWeight: 600, paddingTop: 12 }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="scheduledPassMeals"
+                    name="Scheduled Pass Meals"
+                    stroke="#282C3F"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#opsAreaPeach)"
+                    activeDot={{ r: 6, fill: '#282C3F', stroke: '#FFFFFF', strokeWidth: 2 }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="confirmedOrders"
+                    name="CampusSlot Orders"
+                    stroke="#FF5200"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#opsAreaOrange)"
+                    activeDot={{ r: 6, fill: '#FF5200', stroke: '#FFFFFF', strokeWidth: 2 }}
+                  />
+                </AreaChart>
+              ) : (
+                <BarChart data={sortedWindows} barGap={6} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="opsWinOrange" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#FF5200" stopOpacity={1} />
+                      <stop offset="100%" stopColor="#FF965E" stopOpacity={0.92} />
+                    </linearGradient>
+                    <linearGradient id="opsWinInk" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#282C3F" stopOpacity={1} />
+                      <stop offset="100%" stopColor="#5D6278" stopOpacity={0.9} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#FFE6D6" />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fontWeight: 700, fill: '#3D4152' }}
+                    dy={8}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fontWeight: 600, fill: '#8A7164' }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(255, 82, 0, 0.06)', radius: 10 }}
+                    content={<OpsChartTooltip />}
+                  />
+                  <Legend
+                    iconType="circle"
+                    iconSize={9}
+                    wrapperStyle={{ fontSize: 12, fontWeight: 600, paddingTop: 12 }}
+                  />
+                  <Bar
+                    dataKey="confirmedOrders"
+                    name="CampusSlot Orders"
+                    fill="url(#opsWinOrange)"
+                    radius={[10, 10, 3, 3]}
+                    maxBarSize={28}
+                  />
+                  <Bar
+                    dataKey="scheduledPassMeals"
+                    name="Scheduled Pass Meals"
+                    fill="url(#opsWinInk)"
+                    radius={[10, 10, 3, 3]}
+                    maxBarSize={28}
+                  />
+                </BarChart>
+              )}
             </ResponsiveContainer>
+          </div>
+
+          {/* Peak Window Insight Pill */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFE4D4] bg-[#FFF7F2] px-4 py-3 text-[12px]">
+            <div className="flex items-center gap-2 font-bold text-[#02060C]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5200] text-white">
+                <Clock className="h-4 w-4" />
+              </span>
+              <span>
+                Peak Slot:{' '}
+                <span className="text-[#FF5200]">{peakWindow?.label ?? 'No open windows'}</span>
+              </span>
+            </div>
+            <span className="rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-[#3D4152] shadow-xs tabular-nums">
+              {peakWindow
+                ? `${peakWindow.confirmedOrders} slot + ${peakWindow.scheduledPassMeals} pass = ${peakWindow.total} meals`
+                : 'Waiting for demand'}
+            </span>
           </div>
         </div>
       </div>
@@ -649,40 +1087,102 @@ export function OpsAnalyticsSection() {
   return (
     <div className="space-y-6">
       <PrototypeNotice variant="ops" />
-      <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4 text-xs text-violet-950">
-        <div className="flex items-center gap-1.5 font-bold">
-          <Sparkles className="h-4 w-4 text-violet-700" />
+      <div className="rounded-[20px] border border-[#FFD2B8] bg-[#FFF5EE] p-5 text-[12px] text-[#6B2D0F]">
+        <div className="flex items-center gap-2 text-[13px] font-extrabold text-[#FF5200]">
+          <Sparkles className="h-4 w-4" />
           Simulation / Hypothesis Only
         </div>
-        <p className="mt-1">{sim.disclaimer}</p>
+        <p className="mt-1 leading-relaxed text-[#6B2D0F]/90">{sim.disclaimer}</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <OpsKpi label="Conventional Trips (Hyp.)" value={sim.conventionalTrips} sub="1 order per rider trip" />
-        <OpsKpi label="Batched Trips (Sim.)" value={sim.simulatedTotalTrips} sub={`${sim.tripsPotentiallyConsolidated} consolidated`} accent="text-emerald-700" />
-        <OpsKpi label="Cost/Order Conventional" value={formatInr(sim.costPerOrderConventionalMinor)} sub="Illustrative assumption" />
-        <OpsKpi label="Cost/Order Batched (Sim.)" value={formatInr(sim.costPerOrderSimulatedMinor)} sub={`~${sim.estimatedPrepMinutesSaved} min prep hint`} accent="text-[#FF5200]" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <OpsKpi
+          icon={<Truck className="h-5 w-5" />}
+          label="Conventional Trips (Hyp.)"
+          value={sim.conventionalTrips}
+          sub="1 order per rider trip"
+        />
+        <OpsKpi
+          icon={<Layers className="h-5 w-5" />}
+          label="Batched Trips (Sim.)"
+          value={sim.simulatedTotalTrips}
+          sub={`${sim.tripsPotentiallyConsolidated} consolidated`}
+          featured
+        />
+        <OpsKpi
+          icon={<PackageCheck className="h-5 w-5" />}
+          label="Cost/Order Conventional"
+          value={formatInr(sim.costPerOrderConventionalMinor)}
+          sub="Illustrative assumption"
+        />
+        <OpsKpi
+          icon={<Sparkles className="h-5 w-5" />}
+          label="Cost/Order Batched (Sim.)"
+          value={formatInr(sim.costPerOrderSimulatedMinor)}
+          sub={`~${sim.estimatedPrepMinutesSaved} min prep hint`}
+        />
       </div>
 
-      <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5">
-        <h2 className="mb-3 text-base font-bold text-[#02060C]">
-          Simulated Trip &amp; Delivery-Cost Comparison (Prototype Hypothesis)
-        </h2>
-        <div className="h-64">
+      <div className="ops-card p-6 transition">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-[18px] font-extrabold text-[#02060C]">
+              Simulated Trip &amp; Delivery-Cost Comparison
+            </h2>
+            <p className="text-[12px] font-medium text-[#7A6154]">
+              Prototype hypothesis comparing 1-order trips vs deterministic hostel batching
+            </p>
+          </div>
+          <ProvenanceBadge kind="simulated" label="Hypothesis" />
+        </div>
+        <div className="h-[280px]">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={comparisonData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E9E9EB" />
-              <XAxis dataKey="model" tick={{ fontSize: 12 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="Trips" fill="#2563EB" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Cost/Order (₹)" fill="#FF5200" radius={[4, 4, 0, 0]} />
+            <BarChart data={comparisonData} barGap={12} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
+              <defs>
+                <linearGradient id="opsSimInk" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#282C3F" stopOpacity={1} />
+                  <stop offset="100%" stopColor="#5D6278" stopOpacity={0.9} />
+                </linearGradient>
+                <linearGradient id="opsSimOrange" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FF5200" stopOpacity={1} />
+                  <stop offset="100%" stopColor="#FF9152" stopOpacity={0.92} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#FFE6D6" />
+              <XAxis
+                dataKey="model"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 12, fontWeight: 700, fill: '#3D4152' }}
+                dy={8}
+              />
+              <YAxis
+                allowDecimals={false}
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 11, fontWeight: 600, fill: '#8A7164' }}
+              />
+              <Tooltip
+                cursor={{ fill: 'rgba(255, 82, 0, 0.06)', radius: 10 }}
+                content={<OpsChartTooltip />}
+              />
+              <Legend
+                iconType="circle"
+                iconSize={9}
+                wrapperStyle={{ fontSize: 12, fontWeight: 600, paddingTop: 12 }}
+              />
+              <Bar dataKey="Trips" fill="url(#opsSimInk)" radius={[10, 10, 3, 3]} maxBarSize={44} />
+              <Bar
+                dataKey="Cost/Order (₹)"
+                fill="url(#opsSimOrange)"
+                radius={[10, 10, 3, 3]}
+                maxBarSize={44}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="mt-4 rounded-xl bg-[#F2F2F3] p-3.5 text-xs text-[#686B78]">
-          <div className="mb-1 font-semibold text-[#02060C]">Transparent Model Assumptions</div>
+        <div className="mt-5 rounded-2xl border border-[#FFE4D4] bg-[#FFF7F2] p-4 text-[12px] text-[#6E5649]">
+          <div className="mb-1.5 font-extrabold text-[#02060C]">Transparent Model Assumptions</div>
           <ul className="space-y-1">
             {sim.assumptions.map((a, idx) => (
               <li key={idx}>• {a}</li>
@@ -698,18 +1198,51 @@ function OpsKpi({
   label,
   value,
   sub,
-  accent = 'text-[#02060C]',
+  icon,
+  featured = false,
 }: {
   label: string;
   value: string | number;
   sub: string;
-  accent?: string;
+  icon?: ReactNode;
+  featured?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-[#E9E9EB] bg-white p-4">
-      <div className="text-xs font-medium text-[#686B78]">{label}</div>
-      <div className={`mt-1 text-2xl font-extrabold tabular-nums ${accent}`}>{value}</div>
-      <div className="mt-1 text-[11px] text-[#686B78]">{sub}</div>
+    <div
+      className={`ops-card group relative overflow-hidden p-5 transition hover:-translate-y-0.5 ${
+        featured ? 'ring-1 ring-[#FF5200]/25' : ''
+      }`}
+    >
+      <div
+        aria-hidden="true"
+        className={`absolute inset-x-0 top-0 h-1 ${
+          featured
+            ? 'bg-gradient-to-r from-[#FF5200] to-[#FF9457]'
+            : 'bg-gradient-to-r from-[#FFD5BC] to-[#FFF0E6] group-hover:from-[#FF5200] group-hover:to-[#FF9457]'
+        } transition-all`}
+      />
+      <div className="flex items-start justify-between gap-2">
+        <div className="text-[12px] font-bold text-[#7A6154]">{label}</div>
+        {icon && (
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+              featured
+                ? 'bg-[#FF5200] text-white shadow-[0_6px_14px_-4px_rgba(255,82,0,0.45)]'
+                : 'bg-[#FFF1E7] text-[#FF5200] group-hover:bg-[#FF5200] group-hover:text-white'
+            }`}
+          >
+            {icon}
+          </div>
+        )}
+      </div>
+      <div
+        className={`mt-2 text-[30px] font-black leading-none tabular-nums ${
+          featured ? 'text-[#FF5200]' : 'text-[#02060C]'
+        }`}
+      >
+        {value}
+      </div>
+      <div className="mt-2 text-[11px] font-semibold text-[#8A7164]">{sub}</div>
     </div>
   );
 }
