@@ -11,6 +11,8 @@ import { AppError, isAppError } from './lib/errors.js';
 import { hashPassword, newId, signSessionToken, verifyPassword } from './lib/crypto.js';
 import { requireAuth, requireRole, SESSION_COOKIE_NAME } from './middleware/auth.js';
 import { getFoodProvider } from './modules/integrations/providerRouter.js';
+import { createSwiggyMcpRouter } from './integrations/swiggy/routes.js';
+import type { SwiggyIntegrationService } from './integrations/swiggy/swiggyIntegration.js';
 import {
   cancelStudentBooking,
   createCampusSlotBooking,
@@ -86,7 +88,11 @@ function getStudentProfile(db: DbInstance, userId: string): StudentProfile | nul
   };
 }
 
-export function createApp(options?: { db?: DbInstance; serveStatic?: boolean }) {
+export function createApp(options?: {
+  db?: DbInstance;
+  serveStatic?: boolean;
+  swiggyIntegrationService?: SwiggyIntegrationService;
+}) {
   const db = options?.db ?? getDb();
   const app = express();
 
@@ -102,6 +108,9 @@ export function createApp(options?: { db?: DbInstance; serveStatic?: boolean }) 
   app.get('/api/integration/status', (_req, res) => {
     res.json(getProviderStatusSummary());
   });
+
+  // Phase 1: Official Swiggy Food MCP Connector (MOCK | SWIGGY_MCP)
+  app.use('/api/integrations/swiggy', createSwiggyMcpRouter(options?.swiggyIntegrationService));
 
   app.get('/api/auth/demo-accounts', (_req, res) => {
     res.json({

@@ -20,6 +20,7 @@
     "db:reset": "tsx --no-warnings server/db/seedCli.ts --reset"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@tanstack/react-query": "^5.66.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
