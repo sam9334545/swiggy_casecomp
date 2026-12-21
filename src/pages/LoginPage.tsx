@@ -5,7 +5,7 @@ import { ArrowRight, MapPin, Store, Truck, User } from 'lucide-react';
 import { useAuth, type DemoAccountKey } from '@/context/AuthContext';
 import { apiRequest, ApiClientError } from '@/lib/api';
 import { BrandLogo } from '@/components/layout/AppShell';
-import { ErrorCallout, PrototypeNotice } from '@/components/ui/Badges';
+import { ErrorCallout } from '@/components/ui/Badges';
 import type { Campus, Hostel } from '@shared/types';
 
 export default function LoginPage() {
@@ -95,8 +95,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <PrototypeNotice />
-
       {/* Iconic Swiggy-inspired bold #FF5200 Hero */}
       <div className="bg-[#FF5200] text-white">
         <div className="mx-auto max-w-[1200px] px-4 pt-6 pb-14">

@@ -186,8 +186,6 @@ export function StudentLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-white pb-20 md:pb-0">
-      <PrototypeNotice />
-
       {/* Authentic Swiggy-inspired crisp white 76px sticky header */}
       <header className="sw-header-shadow sticky top-0 z-20 h-[72px] bg-white">
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-4">
