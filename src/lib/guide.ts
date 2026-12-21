@@ -26,6 +26,7 @@ export interface GuardianScene {
   id: string;
   targets: string[];
   pointerLabel?: string;
+  targetLabels?: Record<string, string>;
   title: string;
   text: string;
   mood: GuardianMood;
@@ -148,6 +149,11 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       id: 'campusslot',
       targets: ['slot-track-btn', 'slot-confirm-btn', 'slot-add-first'],
       pointerLabel: 'Tap this glowing button!',
+      targetLabels: {
+        'slot-add-first': '1. Tap ADD!',
+        'slot-confirm-btn': '2. Tap Confirm!',
+        'slot-track-btn': '3. Track Order!',
+      },
       title: 'Step 3: Book a CampusSlot',
       text: 'Follow my finger: first tap ADD, then tap Pay & Confirm Slot, then tap Track Order!',
       mood: 'point',
@@ -195,10 +201,15 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
   if (pathname.startsWith('/student/calendar')) {
     return {
       id: 'meal-calendar',
-      targets: ['mealcal-skip-first', 'nav-/student/tiffin'],
-      pointerLabel: 'Try tapping Skip!',
+      targets: ['mealcal-confirm-skip', 'mealcal-skip-first', 'nav-/student/tiffin'],
+      pointerLabel: 'Tap Skip!',
+      targetLabels: {
+        'mealcal-skip-first': '1. Tap Skip!',
+        'mealcal-confirm-skip': '2. Confirm Skip!',
+        'nav-/student/tiffin': 'Tap Tiffin Wala!',
+      },
       title: 'Step 6: Skip a Meal Anytime',
-      text: 'Tap "Skip" on the glowing meal card to watch your meal balance update safely.',
+      text: 'Tap "Skip", then tap "Confirm Skip" in the popup to watch your balance update safely!',
       mood: 'point',
       step: 6,
       total: TOUR_TOTAL,

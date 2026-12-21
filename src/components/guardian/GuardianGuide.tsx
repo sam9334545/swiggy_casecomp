@@ -251,7 +251,9 @@ export function GuardianAgent() {
   const [showMap, setShowMap] = useState(false);
   const [busyNav, setBusyNav] = useState(false);
   const [doneEvents, setDoneEvents] = useState<Set<string>>(() => new Set());
-  const [place, setPlace] = useState<(Landing & { ring: Box | null; compact: boolean }) | null>(null);
+  const [place, setPlace] = useState<
+    (Landing & { ring: Box | null; compact: boolean; targetKey: string | null }) | null
+  >(null);
 
   const setMode = (next: GuardianMode) => {
     safeSet(sessionStorage, SESSION_KEY, next);
@@ -318,9 +320,11 @@ export function GuardianAgent() {
     const find = () => {
       const view = { w: window.innerWidth, h: window.innerHeight };
       const compact = view.w < 640;
-      const el = activeTargets
-        .map((t) => document.querySelector<HTMLElement>(`[data-guide="${t}"]`))
-        .find((node) => node && node.getClientRects().length > 0);
+      const hit = activeTargets
+        .map((t) => ({ key: t, node: document.querySelector<HTMLElement>(`[data-guide="${t}"]`) }))
+        .find((entry) => entry.node && entry.node.getClientRects().length > 0);
+      const el = hit?.node;
+      const targetKey = hit?.key ?? null;
 
       if (lastTarget && lastTarget !== el) {
         lastTarget.removeAttribute('data-guide-active');
@@ -341,6 +345,7 @@ export function GuardianAgent() {
           side: 'right',
           ring: null,
           compact,
+          targetKey: null,
           robot: { ...ROBOT_SIZE, x: 18, y: view.h - ROBOT_SIZE.h - 22 },
           bubble: {
             w: BUBBLE_SIZE.w,
@@ -360,7 +365,7 @@ export function GuardianAgent() {
         h: Math.round(r.height),
       };
       const spot = computeLanding(ring, view, baseScene.lines ? 236 : 204);
-      setPlace({ ...spot, ring, compact });
+      setPlace({ ...spot, ring, compact, targetKey });
     };
 
     find();
@@ -486,8 +491,14 @@ export function GuardianAgent() {
 
   // 3. ACTIVE STEP-BY-STEP GUIDE
   if (!place) return null;
-  const { robot, bubble, side, ring, compact } = place;
-  const jumpKey = `${baseScene.id}:${isCompleted ? 'done' : 'todo'}:${side}:${ring ? 'spot' : 'dock'}`;
+  const { robot, bubble, side, ring, compact, targetKey } = place;
+  const resolvedPointerLabel =
+    isCompleted && baseScene.done?.pointerLabel
+      ? baseScene.done.pointerLabel
+      : (targetKey && baseScene.targetLabels?.[targetKey]) || activePointerLabel;
+  const jumpKey = `${baseScene.id}:${targetKey ?? 'none'}:${isCompleted ? 'done' : 'todo'}:${side}:${
+    ring ? 'spot' : 'dock'
+  }`;
   const flipTagBelow = ring ? ring.y < 52 : false;
 
   return (
@@ -519,7 +530,7 @@ export function GuardianAgent() {
                   isCompleted ? 'bg-white text-[#FF5200]' : 'bg-[#FF5200] text-white'
                 }`}
               >
-                {activePointerLabel}
+                {resolvedPointerLabel}
               </span>
               <span
                 className={`h-0 w-0 border-x-[7px] border-x-transparent ${

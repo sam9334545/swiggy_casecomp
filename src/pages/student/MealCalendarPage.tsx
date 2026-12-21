@@ -373,9 +373,10 @@ export default function MealCalendarPage() {
               </button>
               <button
                 type="button"
+                data-guide="mealcal-confirm-skip"
                 disabled={skipMutation.isPending}
                 onClick={() => skipMutation.mutate(skipModalMeal)}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                className="rounded-xl bg-[#FF5200] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#E04800] disabled:opacity-60"
               >
                 {skipMutation.isPending ? 'Skipping...' : 'Confirm Skip'}
               </button>
