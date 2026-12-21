@@ -55,6 +55,7 @@ export async function apiRequest<T>(
     ...options,
     headers,
     credentials: 'include',
+    signal: options?.signal ?? AbortSignal.timeout(45000),
   });
 
   const text = await res.text();

@@ -34,12 +34,39 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const CACHED_AUTH_KEY = 'campusbite_cached_auth';
+
+function readCachedAuth(): { user: AuthUser | null; studentProfile: StudentProfile | null } {
+  try {
+    const raw = localStorage.getItem(CACHED_AUTH_KEY);
+    if (!raw) return { user: null, studentProfile: null };
+    return JSON.parse(raw) as { user: AuthUser | null; studentProfile: StudentProfile | null };
+  } catch {
+    return { user: null, studentProfile: null };
+  }
+}
+
+function writeCachedAuth(user: AuthUser | null, studentProfile: StudentProfile | null): void {
+  try {
+    if (user) {
+      localStorage.setItem(CACHED_AUTH_KEY, JSON.stringify({ user, studentProfile }));
+    } else {
+      localStorage.removeItem(CACHED_AUTH_KEY);
+    }
+  } catch {
+    // ignore storage limits
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
+  const hasToken = Boolean(getStoredToken());
+  const cached = hasToken ? readCachedAuth() : { user: null, studentProfile: null };
+  const [user, setUser] = useState<AuthUser | null>(cached.user);
+  const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(cached.studentProfile);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Never block first paint when there is no token (or when we already have a cached user)
+  const [loading, setLoading] = useState<boolean>(hasToken && !cached.user);
 
   const refreshMe = useCallback(async () => {
     try {
@@ -51,10 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(data.user);
       setStudentProfile(data.studentProfile);
       setNotifications(data.notifications);
+      writeCachedAuth(data.user, data.studentProfile);
     } catch {
       setUser(null);
       setStudentProfile(null);
       setNotifications([]);
+      writeCachedAuth(null, null);
       if (getStoredToken()) {
         setStoredToken(null);
       }
@@ -64,7 +93,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshMe();
+    if (getStoredToken()) {
+      void refreshMe();
+    } else {
+      // Quietly wake free-tier backend while user views the instant /login page
+      void apiRequest('/api/health').catch(() => {});
+    }
   }, [refreshMe]);
 
   const login = useCallback(
@@ -74,8 +108,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ email, password }),
       });
       setStoredToken(data.token);
+      setUser(data.user);
+      writeCachedAuth(data.user, null);
       queryClient.clear();
-      await refreshMe();
+      void refreshMe();
       return data.user;
     },
     [queryClient, refreshMe]
@@ -88,8 +124,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ accountKey }),
       });
       setStoredToken(data.token);
+      setUser(data.user);
+      writeCachedAuth(data.user, null);
       queryClient.clear();
-      await refreshMe();
+      void refreshMe();
       return data.user;
     },
     [queryClient, refreshMe]
@@ -110,8 +148,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(payload),
       });
       setStoredToken(data.token);
+      setUser(data.user);
+      writeCachedAuth(data.user, null);
       queryClient.clear();
-      await refreshMe();
+      void refreshMe();
       return data.user;
     },
     [queryClient, refreshMe]
@@ -124,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // ignore
     }
     setStoredToken(null);
+    writeCachedAuth(null, null);
     setUser(null);
     setStudentProfile(null);
     setNotifications([]);
