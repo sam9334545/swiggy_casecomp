@@ -120,9 +120,9 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       done: {
         event: 'profile-saved',
         title: 'Profile Saved!',
-        text: 'Great! Tap "Next: Student Home" to see CampusSlot, Meal Pass & Tiffin Wala.',
+        text: 'Awesome! Tap the glowing CampusBite logo (or "Next: Student Home" below) to explore CampusSlot, Meal Pass & Tiffin Wala.',
         pointerLabel: 'Tap Home!',
-        targets: ['profile-save-btn'],
+        targets: ['nav-student-home'],
       },
       next: { label: 'Next: Student Home', to: '/student' },
     };

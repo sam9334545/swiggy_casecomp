@@ -24,9 +24,9 @@ import { useAuth, type DemoAccountKey } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { ProvenanceBadge, PrototypeNotice } from '@/components/ui/Badges';
 
-export function BrandLogo({ inverted = false }: { inverted?: boolean }) {
+export function BrandLogo({ inverted = false, guideId }: { inverted?: boolean; guideId?: string }) {
   return (
-    <Link to="/" className="flex items-center gap-2 shrink-0 group">
+    <Link to="/" data-guide={guideId} className="flex items-center gap-2 shrink-0 group">
       <div
         className={`flex h-10 w-10 items-center justify-center rounded-[12px] transition group-hover:scale-105 ${
           inverted ? 'bg-white text-[#FF5200]' : 'bg-[#FF5200] text-white'
@@ -188,7 +188,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
       <header className="sw-header-shadow sticky top-0 z-20 h-[72px] bg-white">
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-6 min-w-0">
-            <BrandLogo />
+            <BrandLogo guideId="nav-student-home" />
 
             {/* Underlined Hostel Location Selector */}
             <Link
@@ -198,7 +198,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
               <span className="border-b-2 border-[#02060C] pb-0.5 font-extrabold text-[#02060C] whitespace-nowrap">
                 {studentProfile?.hostelName.split('—')[0].trim() ?? 'Hostel B'}
               </span>
-              <span className="max-w-[180px] truncate text-[#686B78] hidden lg:inline">
+              <span className="max-w-[130px] truncate text-[#686B78] hidden xl:inline">
                 {studentProfile?.hostelName.split('—')[1]?.trim() ?? 'Central Block'}, NIT Jamshedpur
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-[#FF5200]" strokeWidth={2.5} />
@@ -214,7 +214,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
                   key={item.to}
                   to={item.to}
                   data-guide={`nav-${item.to}`}
-                  className={`hidden items-center gap-1.5 text-[14px] font-semibold transition md:flex ${
+                  className={`hidden shrink-0 whitespace-nowrap items-center gap-1.5 text-[14px] font-semibold transition md:flex ${
                     active ? 'text-[#FF5200]' : 'text-[#3D4152] hover:text-[#FF5200]'
                   }`}
                 >
