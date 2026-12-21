@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Check, CreditCard, User } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, ApiClientError } from '@/lib/api';
+import { notifyGuideDone } from '@/lib/guide';
 import { formatInr } from '@shared/money';
 import { formatDateTimeInTz } from '@shared/dates';
 import type { Hostel, PaymentRecord } from '@shared/types';
@@ -52,6 +53,7 @@ export default function StudentProfilePage() {
     onSuccess: async () => {
       setError(null);
       setSavedMsg(true);
+      notifyGuideDone('profile-saved');
       await refreshMe();
       setTimeout(() => setSavedMsg(false), 3000);
     },
@@ -192,6 +194,7 @@ export default function StudentProfilePage() {
 
           <button
             type="submit"
+            data-guide="profile-save-btn"
             disabled={saveMutation.isPending}
             className="rounded-xl bg-[#FF5200] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E04800] disabled:opacity-60"
           >

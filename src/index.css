@@ -110,11 +110,11 @@
 }
 
 @keyframes cb-guide-ring-done {
-  0% { box-shadow: 0 0 0 0 rgba(27, 166, 114, 0.9), 0 0 24px 6px rgba(27, 166, 114, 0.55); }
-  100% { box-shadow: 0 0 0 16px rgba(27, 166, 114, 0), 0 0 24px 6px rgba(27, 166, 114, 0.55); }
+  0% { box-shadow: 0 0 0 0 rgba(255, 82, 0, 0.95), 0 0 26px 6px rgba(255, 82, 0, 0.55); }
+  100% { box-shadow: 0 0 0 18px rgba(255, 82, 0, 0), 0 0 26px 6px rgba(255, 82, 0, 0.55); }
 }
 .cb-guide-ring-done {
-  border-color: #1BA672;
+  border-color: #FF5200;
   animation: cb-guide-ring-done 1.15s ease-out infinite;
 }
 

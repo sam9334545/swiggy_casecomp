@@ -1,7 +1,8 @@
 /**
  * Pure linear tour logic & smart placement math for the CampusBite Guardian Agent.
- * Designed so even a first-time child can follow one glowing click at a time from
- * login -> CampusSlot -> Meal Pass -> Tiffin Wala -> TiffinLoop -> Partner -> Ops.
+ * Always starts on Student Profile, walks through every Student feature first
+ * (Home -> CampusSlot -> Orders -> Meal Pass -> Meal Calendar -> Tiffin Wala ->
+ * Tiffin Calendar -> TiffinLoop), and then Partner Kitchen -> Tiffin Uncle -> Ops.
  */
 export type GuardianMood = 'wave' | 'point' | 'cheer';
 export type GuardianMode = 'ask' | 'on' | 'off';
@@ -71,13 +72,13 @@ export interface TourMapItem {
 }
 
 export const TOUR_MAP: TourMapItem[] = [
-  { step: 1, label: '1. Sign in', to: '/login' },
-  { step: 2, label: '2. Home', to: '/student', switchRole: 'student' },
+  { step: 1, label: '1. Student Profile', to: '/student/profile', switchRole: 'student' },
+  { step: 2, label: '2. Student Home', to: '/student', switchRole: 'student' },
   { step: 3, label: '3. CampusSlot', to: '/student/campusslot', switchRole: 'student' },
   { step: 4, label: '4. Live Order', to: '/student/orders', switchRole: 'student' },
   { step: 5, label: '5. Meal Pass', to: '/student/meal-pass', switchRole: 'student' },
   { step: 6, label: '6. Meal Calendar', to: '/student/calendar', switchRole: 'student' },
-  { step: 7, label: '7. Tiffin Uncles', to: '/student/tiffin/explore', switchRole: 'student' },
+  { step: 7, label: '7. Tiffin Wala', to: '/student/tiffin/explore', switchRole: 'student' },
   { step: 8, label: '8. Tiffin Calendar', to: '/student/tiffin/calendar', switchRole: 'student' },
   { step: 9, label: '9. TiffinLoop', to: '/student/tiffin/containers', switchRole: 'student' },
   { step: 10, label: '10. Partner Kitchen', to: '/restaurant/orders', switchRole: 'restaurant' },
@@ -95,28 +96,50 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
     return {
       id: 'login',
       targets: ['login-demo-student', 'login-explore-student'],
-      pointerLabel: 'Tap here to start!',
-      title: 'Step 1: Open the Student App',
-      text: 'Tap "Aarav Sharma (Student)" on the right. No password needed!',
+      pointerLabel: 'Tap Student Login!',
+      title: 'Start in Student Profile',
+      text: 'Tap "Aarav Sharma (Student)" to sign in as a student and begin the guided tour!',
       mood: 'point',
       step: 1,
       total: TOUR_TOTAL,
-      lines: ['Takes you straight into Hostel B with all 3 food features.'],
+      next: { label: 'Open Student Profile', to: '/student/profile', switchRole: 'student' },
     };
   }
 
-  if (pathname === '/student') {
+  if (pathname.startsWith('/student/profile')) {
+    return {
+      id: 'student-profile',
+      targets: ['profile-save-btn'],
+      pointerLabel: 'Tap Save Preferences!',
+      title: 'Step 1: Your Student Profile',
+      text: 'Pick your hostel & food preferences, then tap Save Preferences — next we explore CampusSlot!',
+      mood: 'point',
+      step: 1,
+      total: TOUR_TOTAL,
+      lines: ['Your hostel sets delivery windows across every feature.'],
+      done: {
+        event: 'profile-saved',
+        title: 'Profile Saved!',
+        text: 'Great! Tap "Next: Student Home" to see CampusSlot, Meal Pass & Tiffin Wala.',
+        pointerLabel: 'Tap Home!',
+        targets: ['profile-save-btn'],
+      },
+      next: { label: 'Next: Student Home', to: '/student' },
+    };
+  }
+
+  if (pathname === '/student' || pathname === '/student/') {
     return {
       id: 'student-home',
       targets: ['hero-campusslot'],
       pointerLabel: 'Tap CAMPUSSLOT!',
-      title: 'Step 2: Try CampusSlot First',
-      text: 'Tap the glowing CAMPUSSLOT card to book food for a future hostel window.',
+      title: 'Step 2: Explore Student Home',
+      text: 'Tap the glowing CAMPUSSLOT card first to book food for a future hostel window.',
       mood: 'point',
       step: 2,
       total: TOUR_TOTAL,
-      prev: { label: 'Login', to: '/login' },
-      next: { label: 'Open CampusSlot', to: '/student/campusslot' },
+      prev: { label: 'Profile', to: '/student/profile' },
+      next: { label: 'Next: CampusSlot', to: '/student/campusslot' },
     };
   }
 
@@ -125,14 +148,14 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       id: 'campusslot',
       targets: ['slot-track-btn', 'slot-confirm-btn', 'slot-add-first'],
       pointerLabel: 'Tap this glowing button!',
-      title: 'Step 3: Book a Real Slot',
+      title: 'Step 3: Book a CampusSlot',
       text: 'Follow my finger: first tap ADD, then tap Pay & Confirm Slot, then tap Track Order!',
       mood: 'point',
       step: 3,
       total: TOUR_TOTAL,
       lines: [
         'Every tap saves in the real shared database.',
-        'The same order will pop up in the kitchen dashboard!',
+        'The same order will appear in the Partner Kitchen later!',
       ],
       prev: { label: 'Home', to: '/student' },
       next: { label: 'Next: Live Orders', to: '/student/orders' },
@@ -159,13 +182,13 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       id: 'meal-pass',
       targets: ['mealpass-activate-btn'],
       pointerLabel: 'Tap Activate Pass!',
-      title: 'Step 5: Build Your Exam Week Plan',
+      title: 'Step 5: Exam Week Meal Pass',
       text: 'Choose 5 or 7 days if you want, then tap the glowing Activate Pass button.',
       mood: 'point',
       step: 5,
       total: TOUR_TOTAL,
       prev: { label: 'Orders', to: '/student/orders' },
-      next: { label: 'See Calendar', to: '/student/calendar' },
+      next: { label: 'Next: Meal Calendar', to: '/student/calendar' },
     };
   }
 
@@ -274,7 +297,7 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       done: {
         event: 'tiffin-return-requested',
         title: 'Pickup Requested!',
-        text: 'Student tour complete! Next, click the orange button below to jump inside the Restaurant Kitchen!',
+        text: 'All student features done! Tap the button below to jump inside the Partner Kitchen.',
         pointerLabel: 'Switch portal here',
         targets: ['nav-role-switcher'],
       },
@@ -304,14 +327,14 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       targets: ['rest-accept-first', 'nav-role-switcher'],
       pointerLabel: 'Tap Accept!',
       title: 'Step 10: Accept a Live Order',
-      text: 'Tap the green "Accept" button on a queued order to start cooking!',
+      text: 'Tap the glowing "Accept" button on a queued order to start cooking!',
       mood: 'point',
       step: 10,
       total: TOUR_TOTAL,
       done: {
         event: 'rest-order-accepted',
         title: 'Order Accepted!',
-        text: 'The student can see this update live! Now let’s visit the Tiffin Uncle Kitchen!',
+        text: 'The student sees this update live! Now let’s visit the Tiffin Uncle Kitchen.',
         pointerLabel: 'Switch to Tiffin Uncle',
         targets: ['nav-role-switcher'],
       },
@@ -370,12 +393,12 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       done: {
         event: 'ops-provider-approved',
         title: 'Kitchen Approved!',
-        text: 'You explored the entire CampusBite × Swiggy prototype from student to operations!',
+        text: 'You explored the entire CampusBite × Swiggy prototype from Student Profile to Operations!',
         pointerLabel: 'All done!',
         targets: ['nav-role-switcher'],
       },
       prev: { label: 'Batch Planner', to: '/operations/batch-planner' },
-      next: { label: 'Restart Tour', to: '/student', switchRole: 'student' },
+      next: { label: 'Restart Tour', to: '/student/profile', switchRole: 'student' },
     };
   }
 
@@ -406,12 +429,12 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
     targets: ['nav-role-switcher'],
     pointerLabel: 'Switch portal here',
     title: 'Pick a Stop in the Tour',
-    text: 'Tap "Tour map" below to jump to any feature in CampusBite × Swiggy.',
+    text: 'Tap "Map" below to jump to any feature in CampusBite × Swiggy.',
     mood: 'wave',
     step: 1,
     total: TOUR_TOTAL,
     stay: true,
-    next: { label: 'Go to Student Home', to: '/student', switchRole: 'student' },
+    next: { label: 'Start at Student Profile', to: '/student/profile', switchRole: 'student' },
   };
 }
 

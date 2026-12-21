@@ -20,7 +20,6 @@ import {
 const INK = '#02060C';
 const ORANGE = '#FF5200';
 const ORANGE_SOFT = '#FFF3EC';
-const GREEN = '#1BA672';
 const SESSION_KEY = 'cb_guardian_mode';
 const SEEN_KEY = 'cb_guardian_seen';
 
@@ -154,13 +153,13 @@ export function GuardianBot({
           cx="60"
           cy="94"
           r="12"
-          fill={mood === 'cheer' ? '#E8F7F0' : ORANGE_SOFT}
-          stroke={mood === 'cheer' ? GREEN : ORANGE}
+          fill={ORANGE_SOFT}
+          stroke={ORANGE}
           strokeWidth={3.8}
         />
         <path
           d="M55 94.5l3.5 3.5 7-8"
-          stroke={mood === 'cheer' ? GREEN : ORANGE}
+          stroke={ORANGE}
           strokeWidth={3.6}
         />
 
@@ -170,7 +169,7 @@ export function GuardianBot({
           cx="60"
           cy="1"
           r="5"
-          fill={mood === 'cheer' ? GREEN : ORANGE}
+          fill={ORANGE}
         />
 
         <path d="M24 42c-2-22 14-30 36-30s38 8 36 30c-2 21-15 30-36 30S26 63 24 42z" fill="#FFFFFF" />
@@ -378,12 +377,24 @@ export function GuardianAgent() {
     };
   }, [mode, baseScene.id, baseScene.lines, activeTargets]);
 
+  const startTour = async () => {
+    setBusyNav(true);
+    try {
+      setDoneEvents(new Set());
+      await demoLogin('student');
+      setMode('on');
+      navigate('/student/profile');
+    } finally {
+      setBusyNav(false);
+    }
+  };
+
   // 1. DOCKED PILL
   if (mode === 'off') {
     return (
       <button
         type="button"
-        onClick={() => setMode('on')}
+        onClick={() => void startTour()}
         className="fixed bottom-16 left-4 z-[96] flex items-center gap-2 rounded-xl border-2 border-[#02060C] bg-white py-1 pr-3.5 pl-2 text-[13px] font-extrabold text-[#02060C] shadow-[4px_4px_0_0_#FF5200] transition hover:-translate-y-0.5 md:bottom-4"
       >
         <GuardianBot mood="wave" className="h-9 w-7" />
@@ -446,10 +457,11 @@ export function GuardianAgent() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => setMode('on')}
-                className="border-2 border-[#02060C] bg-[#FF5200] px-5 py-2.5 text-[13px] font-extrabold text-white shadow-[3px_3px_0_0_#02060C] transition hover:bg-[#E04800]"
+                disabled={busyNav}
+                onClick={() => void startTour()}
+                className="border-2 border-[#02060C] bg-[#FF5200] px-5 py-2.5 text-[13px] font-extrabold text-white shadow-[3px_3px_0_0_#02060C] transition hover:bg-[#E04800] disabled:opacity-60"
               >
-                Guide me →
+                {busyNav ? 'Starting…' : 'Guide me →'}
               </button>
               <button
                 type="button"
@@ -503,8 +515,8 @@ export function GuardianAgent() {
               }`}
             >
               <span
-                className={`rounded-full border-2 border-[#02060C] px-3 py-1 text-[11px] font-black tracking-wide text-white uppercase shadow-[2px_2px_0_0_#02060C] ${
-                  isCompleted ? 'bg-[#1BA672]' : 'bg-[#FF5200]'
+                className={`rounded-full border-2 border-[#02060C] px-3 py-1 text-[11px] font-black tracking-wide uppercase shadow-[2px_2px_0_0_#02060C] ${
+                  isCompleted ? 'bg-white text-[#FF5200]' : 'bg-[#FF5200] text-white'
                 }`}
               >
                 {activePointerLabel}
@@ -512,11 +524,7 @@ export function GuardianAgent() {
               <span
                 className={`h-0 w-0 border-x-[7px] border-x-transparent ${
                   flipTagBelow
-                    ? isCompleted
-                      ? 'border-b-[8px] border-b-[#1BA672]'
-                      : 'border-b-[8px] border-b-[#FF5200]'
-                    : isCompleted
-                    ? 'border-t-[8px] border-t-[#1BA672]'
+                    ? 'border-b-[8px] border-b-[#FF5200]'
                     : 'border-t-[8px] border-t-[#FF5200]'
                 }`}
               />
@@ -567,11 +575,7 @@ export function GuardianAgent() {
           className="cb-guide-speak cb-sketch-card pointer-events-auto relative bg-white p-4 text-[#02060C]"
         >
           <div className="flex items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center gap-1 font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
-                isCompleted ? 'text-[#1BA672]' : 'text-[#FF5200]'
-              }`}
-            >
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold tracking-[0.14em] text-[#FF5200] uppercase">
               {isCompleted && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
               {isCompleted
                 ? `Done · Step ${baseScene.step}/${baseScene.total}`
@@ -593,11 +597,7 @@ export function GuardianAgent() {
               <span
                 key={idx}
                 className={`h-1.5 flex-1 border border-[#02060C] transition-colors ${
-                  idx < baseScene.step
-                    ? isCompleted && idx === baseScene.step - 1
-                      ? 'bg-[#1BA672]'
-                      : 'bg-[#FF5200]'
-                    : 'bg-[#FFF3EC]'
+                  idx < baseScene.step ? 'bg-[#FF5200]' : 'bg-[#FFF3EC]'
                 }`}
               />
             ))}
@@ -634,7 +634,7 @@ export function GuardianAgent() {
                 onClick={() => void goAction(baseScene.next!)}
                 className={`inline-flex flex-1 items-center justify-center gap-1 rounded-lg border-2 border-[#02060C] px-3 py-1.5 text-[11px] font-extrabold text-white transition disabled:opacity-50 ${
                   isCompleted
-                    ? 'cb-guide-next-pulse bg-[#1BA672] shadow-[2px_2px_0_0_#02060C] hover:bg-[#158f61]'
+                    ? 'cb-guide-next-pulse bg-[#FF5200] shadow-[2px_2px_0_0_#02060C] hover:bg-[#E04800]'
                     : 'bg-[#FF5200] shadow-[2px_2px_0_0_#02060C] hover:bg-[#E04800]'
                 }`}
               >
@@ -669,9 +669,9 @@ export function GuardianAgent() {
                     }
                     className={`flex items-center gap-1 rounded-lg border px-2 py-1 text-left text-[11px] font-bold transition ${
                       isCurrent
-                        ? 'border-[#FF5200] bg-[#FFF3EC] text-[#FF5200]'
+                        ? 'border-[#FF5200] bg-[#FF5200] text-white'
                         : isPast
-                        ? 'border-[#1BA672]/40 bg-[#E8F7F0] text-[#146c4b]'
+                        ? 'border-[#FF5200]/40 bg-[#FFF3EC] text-[#CC4200]'
                         : 'border-[#E9E9EB] bg-white text-[#02060C] hover:border-[#FF5200]'
                     }`}
                   >
