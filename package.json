@@ -4,6 +4,9 @@
   "private": true,
   "description": "CampusBite — Campus-focused scheduled food ordering, Exam Week Meal Pass, and operations batching prototype",
   "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev:server\" \"npm run dev:web\"",
     "dev:server": "tsx watch --no-warnings server/index.ts",

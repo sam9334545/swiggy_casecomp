@@ -97,7 +97,26 @@ export function createApp(options?: {
   const db = options?.db ?? getDb();
   const app = express();
 
-  app.use(cors({ origin: true, credentials: true }));
+  const isProd = env.appEnv === 'production';
+  const cookieOpts = {
+    httpOnly: true,
+    sameSite: (isProd ? 'none' : 'lax') as 'none' | 'lax',
+    secure: isProd,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        if (!origin || env.allowedOrigins.length === 0) {
+          callback(null, true);
+          return;
+        }
+        callback(null, env.allowedOrigins.includes(origin));
+      },
+      credentials: true,
+    })
+  );
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
@@ -159,12 +178,7 @@ export function createApp(options?: {
         role: user.role as 'student' | 'restaurant_partner' | 'tiffin_provider' | 'operations_admin' | 'platform_admin',
         email: String(user.email),
       });
-      res.cookie(SESSION_COOKIE_NAME, token, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: env.appEnv === 'production',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      });
+      res.cookie(SESSION_COOKIE_NAME, token, cookieOpts);
       res.json({
         token,
         user: {
@@ -213,12 +227,7 @@ export function createApp(options?: {
         role: user.role as 'student' | 'restaurant_partner' | 'tiffin_provider' | 'operations_admin' | 'platform_admin',
         email: String(user.email),
       });
-      res.cookie(SESSION_COOKIE_NAME, token, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: env.appEnv === 'production',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      });
+      res.cookie(SESSION_COOKIE_NAME, token, cookieOpts);
       res.json({
         token,
         isDemoLogin: true,
@@ -294,12 +303,7 @@ export function createApp(options?: {
         nowIso
       );
       const token = signSessionToken({ sub: userId, role: 'student', email: parsed.data.email.toLowerCase() });
-      res.cookie(SESSION_COOKIE_NAME, token, {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: env.appEnv === 'production',
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      });
+      res.cookie(SESSION_COOKIE_NAME, token, cookieOpts);
       res.status(201).json({
         token,
         user: {
@@ -317,7 +321,11 @@ export function createApp(options?: {
   );
 
   app.post('/api/auth/logout', (_req, res) => {
-    res.clearCookie(SESSION_COOKIE_NAME);
+    res.clearCookie(SESSION_COOKIE_NAME, {
+      httpOnly: true,
+      sameSite: cookieOpts.sameSite,
+      secure: cookieOpts.secure,
+    });
     res.json({ ok: true });
   });
 
@@ -1111,6 +1119,14 @@ export function createApp(options?: {
       app.get('*', (req, res, next) => {
         if (req.path.startsWith('/api')) return next();
         res.sendFile(path.join(distDir, 'index.html'));
+      });
+    } else {
+      app.get('/', (_req, res) => {
+        res.json({
+          service: 'campusbite-api',
+          status: 'ok',
+          health: '/api/health',
+        });
       });
     }
   }

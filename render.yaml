@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: campusbite-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build:server
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: production
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /tmp/campusbite.db
+      - key: PAYMENT_MODE
+        value: demo
+      - key: NOTIFICATION_MODE
+        value: demo
+      - key: SWIGGY_INTEGRATION_MODE
+        value: MOCK
+      - key: ALLOWED_ORIGINS
+        value: https://swiggycasecomp.vercel.app,http://localhost:5173

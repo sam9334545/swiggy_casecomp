@@ -21,6 +21,10 @@ export const env = {
   swiggyMcpToken: process.env.SWIGGY_MCP_TOKEN || '',
   paymentMode: (process.env.PAYMENT_MODE || 'demo').toLowerCase() === 'live' ? 'live' : 'demo',
   notificationMode: (process.env.NOTIFICATION_MODE || 'demo').toLowerCase(),
+  allowedOrigins: (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   swiggyConfigured,
 };
 

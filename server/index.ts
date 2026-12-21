@@ -10,7 +10,7 @@ console.log(
 );
 
 const app = createApp({ db, serveStatic: true });
-app.listen(env.port, () => {
-  console.log(`[campusbite] API server listening on http://localhost:${env.port}`);
+app.listen(env.port, '0.0.0.0', () => {
+  console.log(`[campusbite] API server listening on http://0.0.0.0:${env.port}`);
   console.log(`[campusbite] Provider mode: demo (Swiggy MCP configured: ${env.swiggyConfigured})`);
 });
