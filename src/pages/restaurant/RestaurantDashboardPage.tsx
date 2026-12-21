@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bar,
@@ -175,9 +176,12 @@ export function RestaurantOverviewSection() {
         </div>
       </div>
 
-      {/* 4 Floating White KPI Cards with Pastel Circular Icon Badges */}
+      {/* 4 Clickable Floating White KPI Cards with Pastel Circular Icon Badges */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="ops-card flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5">
+        <Link
+          to="/restaurant/orders"
+          className="ops-card group flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5 hover:border-[#FFC5A1]"
+        >
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFF0E6] text-[#FF5200]">
             <Calendar className="h-5 w-5" />
           </div>
@@ -186,14 +190,17 @@ export function RestaurantOverviewSection() {
             <div className="mt-1 text-[28px] font-black leading-none text-[#02060C] tabular-nums">
               {m.ordersToday}
             </div>
-            <div className="mt-1.5 text-[11px] font-semibold text-[#1BA672]">
-              Confirmed CampusSlot
+            <div className="mt-1.5 text-[11px] font-semibold text-[#1BA672] group-hover:underline">
+              Confirmed CampusSlot →
             </div>
           </div>
-        </div>
+        </Link>
 
-        <div className="ops-card flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFECE0] text-[#FF5200]">
+        <Link
+          to="/restaurant/orders?status=pending"
+          className="ops-card group flex items-start gap-3.5 p-5 ring-1 ring-[#FF5200]/20 transition hover:-translate-y-0.5 hover:border-[#FF5200] hover:ring-[#FF5200]/40"
+        >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFECE0] text-[#FF5200] transition group-hover:bg-[#FF5200] group-hover:text-white">
             <Zap className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -201,13 +208,16 @@ export function RestaurantOverviewSection() {
             <div className="mt-1 text-[28px] font-black leading-none text-[#02060C] tabular-nums">
               {m.pendingActions}
             </div>
-            <div className="mt-1.5 text-[11px] font-semibold text-[#E04800]">
-              Need accept / reject
+            <div className="mt-1.5 text-[11px] font-extrabold text-[#E04800] group-hover:underline">
+              Review &amp; accept →
             </div>
           </div>
-        </div>
+        </Link>
 
-        <div className="ops-card flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5">
+        <Link
+          to="/restaurant/orders?status=preparing"
+          className="ops-card group flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5 hover:border-[#FFC5A1]"
+        >
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E6F7EE] text-[#1BA672]">
             <CheckCircle2 className="h-5 w-5" />
           </div>
@@ -216,11 +226,16 @@ export function RestaurantOverviewSection() {
             <div className="mt-1 text-[28px] font-black leading-none text-[#02060C] tabular-nums">
               {m.preparingCount} / {m.readyCount}
             </div>
-            <div className="mt-1.5 text-[11px] font-semibold text-[#6E5649]">Kitchen queue</div>
+            <div className="mt-1.5 text-[11px] font-semibold text-[#6E5649] group-hover:text-[#FF5200]">
+              Open kitchen queue →
+            </div>
           </div>
-        </div>
+        </Link>
 
-        <div className="ops-card flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5">
+        <Link
+          to="/restaurant/meal-passes"
+          className="ops-card group flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5 hover:border-[#FFC5A1]"
+        >
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEECFD] text-[#6B5CE7]">
             <Clock className="h-5 w-5" />
           </div>
@@ -229,11 +244,11 @@ export function RestaurantOverviewSection() {
             <div className="mt-1 text-[28px] font-black leading-none text-[#02060C] tabular-nums">
               {m.upcomingPassMeals}
             </div>
-            <div className="mt-1.5 text-[11px] font-semibold text-[#6E5649]">
-              {m.activeMealPasses} active • {m.skippedPassMeals} skipped
+            <div className="mt-1.5 text-[11px] font-semibold text-[#6E5649] group-hover:text-[#FF5200]">
+              {m.activeMealPasses} active • {m.skippedPassMeals} skipped →
             </div>
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* Bottom 2-Column Editorial Bento Grid */}
@@ -384,8 +399,9 @@ export function RestaurantOverviewSection() {
 
 export function RestaurantOrdersSection() {
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [hostelFilter, setHostelFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') ?? '');
   const [itemSearch, setItemSearch] = useState('');
   const [rejectTarget, setRejectTarget] = useState<Order | null>(null);
   const [rejectReason, setRejectReason] = useState('Menu item temporarily unavailable');
@@ -402,7 +418,7 @@ export function RestaurantOrdersSection() {
     queryFn: () => {
       const qs = new URLSearchParams();
       if (hostelFilter) qs.set('hostelId', hostelFilter);
-      if (statusFilter) qs.set('status', statusFilter);
+      if (statusFilter && statusFilter !== 'pending') qs.set('status', statusFilter);
       if (itemSearch) qs.set('q', itemSearch);
       return apiRequest<{ orders: Order[] }>(`/api/restaurant/orders?${qs.toString()}`);
     },
@@ -450,7 +466,9 @@ export function RestaurantOrdersSection() {
     onError: (e) => setErr((e as ApiClientError).message),
   });
 
-  const orders = ordersQuery.data?.orders ?? [];
+  const orders = (ordersQuery.data?.orders ?? []).filter((o) =>
+    statusFilter === 'pending' ? ['booked', 'awaiting_restaurant'].includes(o.status) : true
+  );
 
   return (
     <div className="space-y-5">
@@ -487,10 +505,18 @@ export function RestaurantOrdersSection() {
         <select
           aria-label="Filter by status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            const val = e.target.value;
+            setStatusFilter(val);
+            const next = new URLSearchParams(searchParams);
+            if (val) next.set('status', val);
+            else next.delete('status');
+            setSearchParams(next, { replace: true });
+          }}
           className="rounded-xl border border-[#D4D5D9] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#FF5200]"
         >
           <option value="">All Statuses</option>
+          <option value="pending">Awaiting Action (Accept / Reject)</option>
           <option value="booked">Booked</option>
           <option value="awaiting_restaurant">Awaiting Restaurant</option>
           <option value="accepted">Accepted</option>
