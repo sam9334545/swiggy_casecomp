@@ -128,6 +128,7 @@ export function TiffinUncleOverviewPage() {
                     {next && (
                       <button
                         type="button"
+                        data-guide="tiffin-prep-first"
                         disabled={mealMut.isPending}
                         onClick={() => mealMut.mutate({ id: m.id, status: next })}
                         className="rounded-lg bg-[#FF5200] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#E04800]"
@@ -403,7 +404,7 @@ export function OperationsTiffinPage() {
               </div>
               <div className="flex gap-2">
                 {p.approvalStatus !== 'approved' ? (
-                  <button type="button" onClick={() => approveMut.mutate({ id: p.id, action: 'approve' })} className="rounded-lg bg-[#1BA672] px-3 py-1.5 font-bold text-white">
+                  <button type="button" data-guide="ops-approve-provider" onClick={() => approveMut.mutate({ id: p.id, action: 'approve' })} className="rounded-lg bg-[#1BA672] px-3 py-1.5 font-bold text-white">
                     <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" /> Approve
                   </button>
                 ) : (

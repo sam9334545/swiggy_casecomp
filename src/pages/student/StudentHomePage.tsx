@@ -68,6 +68,7 @@ export default function StudentHomePage() {
       <section className="grid gap-4 md:grid-cols-2" aria-label="Core CampusBite services">
         <Link
           to="/student/campusslot"
+          data-guide="hero-campusslot"
           className="sw-card-shadow group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-[22px] border border-[#E9E9EB] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#FF5200]/40"
         >
           <div className="relative z-10 max-w-[64%]">
@@ -96,6 +97,7 @@ export default function StudentHomePage() {
 
         <Link
           to="/student/meal-pass"
+          data-guide="hero-mealpass"
           className="sw-card-shadow group relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-[22px] border border-[#E9E9EB] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#1BA672]/40"
         >
           <div className="relative z-10 max-w-[64%]">
@@ -124,7 +126,7 @@ export default function StudentHomePage() {
       </section>
 
       {/* Featured Third Offering: TIFFIN WALA — Your Everyday Ghar Ka Khana */}
-      <section className="overflow-hidden rounded-[24px] bg-[#FF5200] text-white shadow-sm">
+      <section data-guide="hero-tiffin" className="overflow-hidden rounded-[24px] bg-[#FF5200] text-white shadow-sm">
         <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider backdrop-blur">
@@ -144,10 +146,11 @@ export default function StudentHomePage() {
               <span className="rounded-lg bg-white/15 px-3 py-1.5">TiffinLoop Steel Dabba</span>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                to="/student/tiffin/explore"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-5 py-3 text-[13px] font-extrabold text-[#FF5200] shadow-xs transition hover:bg-orange-50"
-              >
+        <Link
+          to="/student/tiffin/explore"
+          data-guide="tiffin-explore-cta"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-white px-5 py-3 text-[13px] font-extrabold text-[#FF5200] shadow-xs transition hover:bg-orange-50"
+        >
                 Explore Tiffin Providers <ArrowRight className="h-4 w-4" />
               </Link>
               <Link

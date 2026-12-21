@@ -141,6 +141,7 @@ export default function LoginPage() {
                 </div>
                 <button
                   type="button"
+                  data-guide="login-explore-student"
                   disabled={busy}
                   onClick={() => handleDemo('student')}
                   className="inline-flex items-center gap-2 rounded-2xl bg-[#02060C] px-5 py-3 text-[14px] font-bold text-white shadow-sm transition hover:bg-black/85 disabled:opacity-60"
@@ -238,6 +239,7 @@ export default function LoginPage() {
                   <div className="space-y-2.5">
                     <button
                       type="button"
+                      data-guide="login-demo-student"
                       disabled={busy}
                       onClick={() => handleDemo('student')}
                       className="flex w-full items-center justify-between rounded-2xl border border-[#E9E9EB] p-3.5 text-left transition hover:border-[#FF5200] hover:bg-[#FFF8F4] disabled:opacity-60"

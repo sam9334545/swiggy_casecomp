@@ -66,6 +66,7 @@ function RoleMenu() {
     <div className="relative">
       <button
         type="button"
+        data-guide="nav-role-switcher"
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[14px] font-semibold text-[#3D4152] transition hover:text-[#FF5200]"
       >

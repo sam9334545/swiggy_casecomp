@@ -250,13 +250,14 @@ export function TiffinHubPage() {
   );
 }
 
-function ProviderCard({ provider: p }: { provider: TiffinProvider }) {
+function ProviderCard({ provider: p, isFirst = false }: { provider: TiffinProvider; isFirst?: boolean }) {
   const minPrice = Math.min(p.lunchPriceMinor, p.dinnerPriceMinor);
   return (
-    <Link
-      to={`/student/tiffin/provider/${p.id}`}
-      className="sw-card-shadow group flex flex-col overflow-hidden rounded-[20px] border border-[#E9E9EB] bg-white transition hover:-translate-y-0.5 hover:border-[#FF5200]/50"
-    >
+        <Link
+          to={`/student/tiffin/provider/${p.id}`}
+          data-guide={isFirst ? 'tiffin-provider-first' : undefined}
+          className="sw-card-shadow group flex flex-col overflow-hidden rounded-[20px] border border-[#E9E9EB] bg-white transition hover:-translate-y-0.5 hover:border-[#FF5200]/50"
+        >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F2F2F3]">
         <img src={p.imageUrl} alt={p.name} className="h-full w-full object-cover" />
         <div className="sw-photo-overlay absolute inset-0" />
@@ -386,8 +387,8 @@ export function TiffinExplorePage() {
         />
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {(providersQuery.data?.providers ?? []).map((p) => (
-            <ProviderCard key={p.id} provider={p} />
+          {(providersQuery.data?.providers ?? []).map((p, idx) => (
+            <ProviderCard key={p.id} provider={p} isFirst={idx === 0} />
           ))}
         </div>
       )}
@@ -585,6 +586,7 @@ export function TiffinProviderDetailPage() {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
                 type="button"
+                data-guide="tiffin-trial-btn"
                 disabled={trialMutation.isPending}
                 onClick={() => trialMutation.mutate()}
                 className="rounded-xl border-2 border-[#02060C] bg-white px-4 py-2 text-[12px] font-extrabold text-[#02060C] hover:bg-[#F2F2F3]"
@@ -843,6 +845,7 @@ export function TiffinProviderDetailPage() {
 
             <button
               type="button"
+              data-guide="tiffin-subscribe-btn"
               disabled={subMutation.isPending || !quoteQuery.data}
               onClick={() => subMutation.mutate()}
               className="w-full rounded-xl bg-[#FF5200] py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white transition hover:bg-[#E04800] disabled:opacity-50"
@@ -982,7 +985,7 @@ export function TiffinCalendarPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {meals.map((m) => {
+            {meals.map((m, idx) => {
               const canEdit = ['scheduled', 'rescheduled'].includes(m.status);
               return (
                 <div key={m.id} className={`rounded-2xl border p-4 ${m.status === 'skipped' ? 'border-[#E9E9EB] bg-[#F2F2F3] opacity-75' : 'border-[#E9E9EB] bg-white'}`}>
@@ -996,7 +999,7 @@ export function TiffinCalendarPage() {
                   {m.rescheduledFromDate && <div className="mt-1 text-[11px] font-semibold text-[#0284C7]">Moved from {m.rescheduledFromDate}</div>}
                   {canEdit && (
                     <div className="mt-3 flex gap-2">
-                      <button type="button" onClick={() => skipMut.mutate(m.id)} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#D4D5D9] py-1.5 text-[11px] font-bold text-[#3D4152] hover:border-[#E43B4F] hover:text-[#E43B4F]">
+                      <button type="button" data-guide={idx === 0 || m.status === 'scheduled' ? 'tiffin-skip-first' : undefined} onClick={() => skipMut.mutate(m.id)} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#D4D5D9] py-1.5 text-[11px] font-bold text-[#3D4152] hover:border-[#E43B4F] hover:text-[#E43B4F]">
                         <SkipForward className="h-3 w-3" /> Skip
                       </button>
                       <button type="button" onClick={() => reschedMut.mutate({ mealId: m.id, targetDate: addDaysToDateKey(m.serviceDate, 1) })} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#D4D5D9] py-1.5 text-[11px] font-bold text-[#3D4152] hover:border-[#0284C7] hover:text-[#0284C7]">
@@ -1190,6 +1193,7 @@ export function TiffinLoopPage() {
                 {c.status === 'delivered' && (
                   <button
                     type="button"
+                    data-guide="tiffin-return-first"
                     disabled={returnMut.isPending}
                     onClick={() => returnMut.mutate(c.id)}
                     className="rounded-xl bg-[#FF5200] px-4 py-2 text-[12px] font-extrabold text-white hover:bg-[#E04800]"

@@ -348,6 +348,7 @@ export function RestaurantOrdersSection() {
                     <>
                       <button
                         type="button"
+                        data-guide="rest-accept-first"
                         disabled={acceptMutation.isPending}
                         onClick={() => acceptMutation.mutate(o.id)}
                         className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"

@@ -391,6 +391,7 @@ export function OpsBatchPlannerSection() {
                 </div>
                 <button
                   type="button"
+                  data-guide="ops-create-batch-first"
                   disabled={createBatchMutation.isPending}
                   onClick={() => createBatchMutation.mutate(g)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5200] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#E04800] disabled:opacity-50"

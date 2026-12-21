@@ -40,6 +40,7 @@ import {
   TiffinUncleOverviewPage,
   TiffinUnclePerformancePage,
 } from '@/pages/tiffin/TiffinPortals';
+import { GuardianAgent } from '@/components/guardian/GuardianGuide';
 
 function homePathForRole(role: UserRole): string {
   if (role === 'restaurant_partner') return '/restaurant';
@@ -85,6 +86,7 @@ function RootRedirect() {
 
 export default function App() {
   return (
+    <>
     <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route path="/login" element={<LoginPage />} />
@@ -177,5 +179,7 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    <GuardianAgent />
+    </>
   );
 }

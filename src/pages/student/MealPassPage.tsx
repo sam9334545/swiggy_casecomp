@@ -409,6 +409,7 @@ export default function MealPassPage() {
 
                 <button
                   type="button"
+                  data-guide="mealpass-activate-btn"
                   disabled={purchaseMutation.isPending}
                   onClick={() => purchaseMutation.mutate()}
                   className="w-full rounded-xl bg-[#FF5200] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#E04800] disabled:opacity-60"

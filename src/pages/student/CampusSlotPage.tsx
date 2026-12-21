@@ -248,6 +248,7 @@ export default function CampusSlotPage() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to="/student/orders"
+              data-guide="slot-track-btn"
               className="rounded-xl bg-[#FF5200] px-6 py-3 text-[14px] font-extrabold text-white hover:bg-[#E04800]"
             >
               Track Order
@@ -350,7 +351,7 @@ export default function CampusSlotPage() {
 
               {/* Menu Item List with Right-aligned Photo + Floating ADD button */}
               <div className="divide-y divide-[#E9E9EB]">
-                {menuQuery.data.items.map((item) => {
+                {menuQuery.data.items.map((item, idx) => {
                   const isVeg = !item.dietaryTags.includes('non-veg');
                   const inCartQty =
                     cart.restaurantId === selectedRestaurantId
@@ -427,6 +428,7 @@ export default function CampusSlotPage() {
                           ) : (
                             <button
                               type="button"
+                              data-guide={idx === 0 ? 'slot-add-first' : undefined}
                               onClick={() => cart.addItem(menuQuery.data!.restaurant, item)}
                               className="sw-btn-add w-[108px] rounded-[10px] border border-[#D4D5D9] bg-white py-2 text-[14px] font-extrabold uppercase text-[#1BA672] transition hover:bg-[#F3FCF7]"
                             >
@@ -507,7 +509,7 @@ export default function CampusSlotPage() {
                   </span>
                   <span className="text-[10px] font-bold uppercase text-[#FF5200]">Demo count</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div data-guide="slot-window-grid" className="grid grid-cols-2 gap-2">
                   {slots.map((slot) => {
                     const isFull = slot.status !== 'open' || slot.remainingCapacity <= 0;
                     const active = selectedSlotId === slot.id;
@@ -635,6 +637,7 @@ export default function CampusSlotPage() {
 
                 <button
                   type="button"
+                  data-guide="slot-confirm-btn"
                   disabled={bookMutation.isPending || !quoteQuery.data}
                   onClick={() => bookMutation.mutate()}
                   className="w-full rounded-xl bg-[#1BA672] py-3.5 text-[14px] font-extrabold uppercase tracking-wide text-white shadow-sm transition hover:bg-[#158C60] disabled:opacity-50"
