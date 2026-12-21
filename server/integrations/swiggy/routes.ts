@@ -126,5 +126,137 @@ export function createSwiggyMcpRouter(service?: SwiggyIntegrationService): Route
     })
   );
 
+  // Cart routes (mapped to live discovered tools)
+  router.get(
+    '/food/cart',
+    asyncRoute(async (req, res) => {
+      const addressId =
+        typeof req.query.addressId === 'string' && req.query.addressId
+          ? req.query.addressId
+          : undefined;
+      res.json(await integration.getCart(addressId));
+    })
+  );
+
+  router.post(
+    '/food/cart/update',
+    asyncRoute(async (req, res) => {
+      const parsed = z
+        .object({
+          restaurantId: z.string().min(1),
+          cartItems: z.array(z.record(z.unknown())).min(1),
+          addressId: z.string().min(1).optional(),
+          restaurantName: z.string().optional(),
+          cutleryOptIn: z.boolean().optional(),
+        })
+        .safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Provide restaurantId and cartItems array.');
+      }
+      res.json(await integration.updateCart(parsed.data));
+    })
+  );
+
+  router.post(
+    '/food/cart/flush',
+    asyncRoute(async (_req, res) => {
+      res.json(await integration.invokeMappedTool('flushCart', {}));
+    })
+  );
+
+  // Coupons routes
+  router.post(
+    '/food/coupons',
+    asyncRoute(async (req, res) => {
+      const parsed = z
+        .object({
+          restaurantId: z.string().min(1),
+          addressId: z.string().min(1).optional(),
+          couponCode: z.string().optional(),
+        })
+        .safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Provide restaurantId.');
+      }
+      res.json(await integration.fetchCoupons(parsed.data));
+    })
+  );
+
+  router.post(
+    '/food/coupons/apply',
+    asyncRoute(async (req, res) => {
+      const parsed = z
+        .object({
+          couponCode: z.string().min(1),
+          addressId: z.string().min(1).optional(),
+          cartId: z.string().optional(),
+        })
+        .safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Provide couponCode.');
+      }
+      res.json(await integration.applyCoupon(parsed.data));
+    })
+  );
+
+  // Orders & live tracking routes
+  router.get(
+    '/food/orders',
+    asyncRoute(async (req, res) => {
+      const addressId =
+        typeof req.query.addressId === 'string' && req.query.addressId
+          ? req.query.addressId
+          : undefined;
+      const activeOnly = req.query.activeOnly === 'true';
+      const orderCount = req.query.orderCount ? Number(req.query.orderCount) : undefined;
+      res.json(await integration.getOrders({ addressId, activeOnly, orderCount }));
+    })
+  );
+
+  router.get(
+    '/food/orders/:orderId',
+    asyncRoute(async (req, res) => {
+      res.json(await integration.getOrderDetails(req.params.orderId as string));
+    })
+  );
+
+  router.get(
+    '/food/orders/:orderId/track',
+    asyncRoute(async (req, res) => {
+      res.json(await integration.invokeMappedTool('orderTracking', { orderId: req.params.orderId }));
+    })
+  );
+
+  router.get(
+    '/food/orders/:orderId/delivery-status',
+    asyncRoute(async (req, res) => {
+      res.json(await integration.getDeliveryStatus(req.params.orderId as string));
+    })
+  );
+
+  // Explicitly gated order placement — never fires accidentally!
+  router.post(
+    '/food/order',
+    asyncRoute(async (req, res) => {
+      const parsed = z
+        .object({
+          confirmOrder: z.literal(true),
+          addressId: z.string().min(1).optional(),
+          paymentMethod: z.string().optional(),
+          noteToRestaurant: z.string().max(240).optional(),
+        })
+        .safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(
+          400,
+          'ORDER_CONFIRMATION_REQUIRED',
+          'Real order placement requires explicit confirmOrder: true.',
+          { nextStep: 'Review your live Swiggy cart before confirming.' }
+        );
+      }
+      res.json(await integration.placeOrderSafely(parsed.data));
+    })
+  );
+
   return router;
 }

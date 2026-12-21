@@ -304,6 +304,180 @@ export class SwiggyIntegrationService {
   }
 
   /**
+   * Resolves explicit addressId or fetches defaultAddressId via `get_addresses`.
+   */
+  private async resolveAddressId(explicitAddressId?: string): Promise<string> {
+    if (explicitAddressId) return explicitAddressId;
+    const { mappedCapabilities } = await this.listTools();
+    const addrTool = requireDiscoveredTool(mappedCapabilities.addresses, 'get_addresses');
+    const addrData = await this.mcpClient.callTool(addrTool, {});
+    const resolved = pickDefaultAddressId(addrData);
+    if (!resolved) {
+      throw new AppError(
+        400,
+        'SWIGGY_ADDRESS_REQUIRED',
+        'No default Swiggy delivery address was found for this account.',
+        { nextStep: 'Pass an explicit addressId or add a delivery address in Swiggy.' }
+      );
+    }
+    return resolved;
+  }
+
+  async getCart(addressId?: string): Promise<SwiggyToolCallEnvelope> {
+    if (this.config.mode === 'MOCK') {
+      return {
+        mode: 'MOCK',
+        source: 'mock',
+        live: false,
+        toolName: 'get_food_cart',
+        data: { items: [], subtotal: 0, note: 'MOCK empty cart response' },
+      };
+    }
+    const resolvedAddr = await this.resolveAddressId(addressId);
+    return this.invokeMappedTool('getCart', { addressId: resolvedAddr });
+  }
+
+  async updateCart(input: {
+    restaurantId: string;
+    cartItems: Array<Record<string, unknown>>;
+    addressId?: string;
+    restaurantName?: string;
+    cutleryOptIn?: boolean;
+  }): Promise<SwiggyToolCallEnvelope> {
+    const resolvedAddr =
+      this.config.mode === 'MOCK' ? input.addressId || 'mock-addr-hostel-b' : await this.resolveAddressId(input.addressId);
+    if (this.config.mode === 'MOCK') {
+      return {
+        mode: 'MOCK',
+        source: 'mock',
+        live: false,
+        toolName: 'update_food_cart',
+        data: { ...input, addressId: resolvedAddr, updated: true },
+      };
+    }
+    return this.invokeMappedTool('updateCart', { ...input, addressId: resolvedAddr });
+  }
+
+  async fetchCoupons(input: {
+    restaurantId: string;
+    addressId?: string;
+    couponCode?: string;
+  }): Promise<SwiggyToolCallEnvelope> {
+    if (this.config.mode === 'MOCK') {
+      return {
+        mode: 'MOCK',
+        source: 'mock',
+        live: false,
+        toolName: 'fetch_food_coupons',
+        data: { coupons: [], note: 'MOCK mode — no live Swiggy coupons fetched' },
+      };
+    }
+    const resolvedAddr = await this.resolveAddressId(input.addressId);
+    return this.invokeMappedTool('fetchCoupons', { ...input, addressId: resolvedAddr });
+  }
+
+  async applyCoupon(input: {
+    couponCode: string;
+    addressId?: string;
+    cartId?: string;
+  }): Promise<SwiggyToolCallEnvelope> {
+    if (this.config.mode === 'MOCK') {
+      return {
+        mode: 'MOCK',
+        source: 'mock',
+        live: false,
+        toolName: 'apply_food_coupon',
+        data: { applied: false, couponCode: input.couponCode, note: 'MOCK mode' },
+      };
+    }
+    const resolvedAddr = await this.resolveAddressId(input.addressId);
+    return this.invokeMappedTool('applyCoupon', { ...input, addressId: resolvedAddr });
+  }
+
+  async getOrders(input: {
+    addressId?: string;
+    activeOnly?: boolean;
+    orderCount?: number;
+  }): Promise<SwiggyToolCallEnvelope> {
+    if (this.config.mode === 'MOCK') {
+      return {
+        mode: 'MOCK',
+        source: 'mock',
+        live: false,
+        toolName: 'get_food_orders',
+        data: { orders: [], note: 'MOCK mode — no live Swiggy orders' },
+      };
+    }
+    const resolvedAddr = await this.resolveAddressId(input.addressId);
+    const args: Record<string, unknown> = { addressId: resolvedAddr };
+    if (input.activeOnly) args.activeOnly = true;
+    if (typeof input.orderCount === 'number' && !Number.isNaN(input.orderCount)) {
+      args.orderCount = input.orderCount;
+    }
+    const { tools } = await this.listTools();
+    const orderListTool = tools.find((t) => t.name === 'get_food_orders')?.name;
+    const toolName = requireDiscoveredTool(orderListTool ?? null, 'get_food_orders');
+    const data = await this.mcpClient.callTool(toolName, args);
+    return { mode: 'SWIGGY_MCP', source: 'swiggy_mcp', live: true, toolName, data };
+  }
+
+  async getOrderDetails(orderId: string): Promise<SwiggyToolCallEnvelope> {
+    if (this.config.mode === 'MOCK') {
+      return {
+        mode: 'MOCK',
+        source: 'mock',
+        live: false,
+        toolName: 'get_food_order_details',
+        data: { orderId, note: 'MOCK mode' },
+      };
+    }
+    const { tools } = await this.listTools();
+    const detailTool = tools.find((t) => t.name === 'get_food_order_details')?.name;
+    const toolName = requireDiscoveredTool(detailTool ?? null, 'get_food_order_details');
+    const data = await this.mcpClient.callTool(toolName, { orderId });
+    return { mode: 'SWIGGY_MCP', source: 'swiggy_mcp', live: true, toolName, data };
+  }
+
+  async getDeliveryStatus(orderId: string): Promise<SwiggyToolCallEnvelope> {
+    if (this.config.mode === 'MOCK') {
+      return {
+        mode: 'MOCK',
+        source: 'mock',
+        live: false,
+        toolName: 'get_food_delivery_status',
+        data: { orderId, note: 'MOCK mode' },
+      };
+    }
+    const { tools } = await this.listTools();
+    const statusTool = tools.find((t) => t.name === 'get_food_delivery_status')?.name;
+    const toolName = requireDiscoveredTool(statusTool ?? null, 'get_food_delivery_status');
+    const data = await this.mcpClient.callTool(toolName, { orderId });
+    return { mode: 'SWIGGY_MCP', source: 'swiggy_mcp', live: true, toolName, data };
+  }
+
+  async placeOrderSafely(input: {
+    confirmOrder: true;
+    addressId?: string;
+    paymentMethod?: string;
+    noteToRestaurant?: string;
+  }): Promise<SwiggyToolCallEnvelope> {
+    if (this.config.mode === 'MOCK') {
+      return {
+        mode: 'MOCK',
+        source: 'mock',
+        live: false,
+        toolName: 'place_food_order',
+        data: { simulated: true, message: 'MOCK mode — no real Swiggy order placed.' },
+      };
+    }
+    const resolvedAddr = await this.resolveAddressId(input.addressId);
+    const args: Record<string, unknown> = { addressId: resolvedAddr };
+    if (input.paymentMethod) args.paymentMethod = input.paymentMethod;
+    if (input.noteToRestaurant) args.noteToRestaurant = input.noteToRestaurant;
+    return this.invokeMappedTool('placeOrder', args);
+  }
+
+  /**
    * Cart, coupon, order placement, and tracking wrappers — exposed for programmatic reuse once
    * live `tools/list` confirms the exact schemas for the authenticated account.
    */
