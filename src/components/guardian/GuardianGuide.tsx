@@ -493,9 +493,10 @@ export function GuardianAgent() {
   if (!place) return null;
   const { robot, bubble, side, ring, compact, targetKey } = place;
   const resolvedPointerLabel =
-    isCompleted && baseScene.done?.pointerLabel
+    (targetKey && baseScene.targetLabels?.[targetKey]) ||
+    (isCompleted && baseScene.done?.pointerLabel
       ? baseScene.done.pointerLabel
-      : (targetKey && baseScene.targetLabels?.[targetKey]) || activePointerLabel;
+      : activePointerLabel);
   const jumpKey = `${baseScene.id}:${targetKey ?? 'none'}:${isCompleted ? 'done' : 'todo'}:${side}:${
     ring ? 'spot' : 'dock'
   }`;

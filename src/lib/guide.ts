@@ -173,6 +173,10 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       id: 'orders',
       targets: ['nav-/student/meal-pass', 'nav-role-switcher'],
       pointerLabel: 'Tap Meal Pass!',
+      targetLabels: {
+        'nav-/student/meal-pass': 'Tap Meal Pass!',
+        'nav-role-switcher': 'Tap Account Menu!',
+      },
       title: 'Step 4: Order Tracked! Now Meal Pass',
       text: 'Your order is saved live. Tap "Meal Pass" in the top bar to plan a whole exam week!',
       mood: 'cheer',
@@ -298,19 +302,24 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
   if (pathname.startsWith('/student/tiffin/containers')) {
     return {
       id: 'tiffinloop',
-      targets: ['tiffin-return-first', 'nav-role-switcher'],
-      pointerLabel: 'Tap Pickup!',
+      targets: ['tiffin-return-first', 'role-restaurant', 'nav-role-switcher'],
+      pointerLabel: 'Tap Account Menu!',
+      targetLabels: {
+        'tiffin-return-first': 'Tap Pickup!',
+        'role-restaurant': 'Tap Restaurant Partner!',
+        'nav-role-switcher': 'Tap Account Menu!',
+      },
       title: 'Step 9: Return Your Steel Dabba',
-      text: 'Tap "Request Container Pickup" so the Tiffin Uncle can collect it and refund your deposit!',
+      text: 'Tap "Request Container Pickup" if a dabba is delivered, or open the Account menu → Restaurant Partner to continue!',
       mood: 'cheer',
       step: 9,
       total: TOUR_TOTAL,
       done: {
         event: 'tiffin-return-requested',
         title: 'Pickup Requested!',
-        text: 'All student features done! Tap the button below to jump inside the Partner Kitchen.',
-        pointerLabel: 'Switch portal here',
-        targets: ['nav-role-switcher'],
+        text: 'All student features done! Open the Account menu → Restaurant Partner (or tap Next below).',
+        pointerLabel: 'Tap Restaurant Partner!',
+        targets: ['role-restaurant', 'nav-role-switcher'],
       },
       prev: { label: 'Tiffin Calendar', to: '/student/tiffin/calendar' },
       next: { label: 'Next: Partner Kitchen', to: '/restaurant/orders', switchRole: 'restaurant' },
@@ -335,8 +344,13 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
   if (pathname.startsWith('/restaurant')) {
     return {
       id: 'restaurant-orders',
-      targets: ['rest-accept-first', 'nav-role-switcher'],
+      targets: ['rest-accept-first', 'role-tiffin', 'nav-role-switcher'],
       pointerLabel: 'Tap Accept!',
+      targetLabels: {
+        'rest-accept-first': 'Tap Accept!',
+        'role-tiffin': 'Tap Tiffin Uncle!',
+        'nav-role-switcher': 'Tap Account Menu!',
+      },
       title: 'Step 10: Accept a Live Order',
       text: 'Tap the glowing "Accept" button on a queued order to start cooking!',
       mood: 'point',
@@ -345,9 +359,9 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       done: {
         event: 'rest-order-accepted',
         title: 'Order Accepted!',
-        text: 'The student sees this update live! Now let’s visit the Tiffin Uncle Kitchen.',
-        pointerLabel: 'Switch to Tiffin Uncle',
-        targets: ['nav-role-switcher'],
+        text: 'The student sees this update live! Open the Account menu → Tiffin Uncle Portal (or tap Next below).',
+        pointerLabel: 'Tap Tiffin Uncle!',
+        targets: ['role-tiffin', 'nav-role-switcher'],
       },
       prev: { label: 'TiffinLoop', to: '/student/tiffin/containers', switchRole: 'student' },
       next: { label: 'Next: Tiffin Uncle', to: '/tiffin-uncle', switchRole: 'tiffin' },
@@ -357,8 +371,14 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
   if (pathname.startsWith('/tiffin-uncle')) {
     return {
       id: 'tiffin-uncle',
-      targets: ['tiffin-prep-first', 'side-/tiffin-uncle/containers'],
+      targets: ['tiffin-prep-first', 'role-operations', 'side-/tiffin-uncle/containers'],
       pointerLabel: 'Tap to cook!',
+      targetLabels: {
+        'tiffin-prep-first': 'Tap to cook!',
+        'role-operations': 'Tap Operations Admin!',
+        'nav-role-switcher': 'Tap Account Menu!',
+        'side-/tiffin-uncle/containers': 'Tap TiffinLoop!',
+      },
       title: 'Step 11: Tiffin Uncle Kitchen',
       text: 'Tap the glowing orange button to move a homemade meal forward (preparing → packed → ready)!',
       mood: 'point',
@@ -367,9 +387,9 @@ export function resolveSceneForPath(pathname: string): GuardianScene {
       done: {
         event: 'tiffin-meal-updated',
         title: 'Meal Moved Forward!',
-        text: 'Now let’s open Operations to group orders into a delivery batch and approve kitchens!',
-        pointerLabel: 'Switch to Ops',
-        targets: ['nav-role-switcher'],
+        text: 'Open the Account menu → Operations Admin (or tap Next below) to batch orders & approve kitchens!',
+        pointerLabel: 'Tap Operations Admin!',
+        targets: ['role-operations', 'nav-role-switcher'],
       },
       prev: { label: 'Partner Kitchen', to: '/restaurant/orders', switchRole: 'restaurant' },
       next: { label: 'Next: Ops Batching', to: '/operations/batch-planner', switchRole: 'operations' },

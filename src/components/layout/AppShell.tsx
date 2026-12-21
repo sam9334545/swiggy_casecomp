@@ -92,6 +92,7 @@ function RoleMenu() {
             <div className="py-1 text-[13px]">
               <button
                 type="button"
+                data-guide="role-student"
                 onClick={() => switchTo('student', '/student')}
                 className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[#F2F2F3]"
               >
@@ -103,7 +104,8 @@ function RoleMenu() {
               </button>
               <button
                 type="button"
-                onClick={() => switchTo('restaurant', '/restaurant')}
+                data-guide="role-restaurant"
+                onClick={() => switchTo('restaurant', '/restaurant/orders')}
                 className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[#F2F2F3]"
               >
                 <div>
@@ -114,6 +116,7 @@ function RoleMenu() {
               </button>
               <button
                 type="button"
+                data-guide="role-tiffin"
                 onClick={() => switchTo('tiffin', '/tiffin-uncle')}
                 className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[#F2F2F3]"
               >
@@ -125,7 +128,8 @@ function RoleMenu() {
               </button>
               <button
                 type="button"
-                onClick={() => switchTo('operations', '/operations')}
+                data-guide="role-operations"
+                onClick={() => switchTo('operations', '/operations/batch-planner')}
                 className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[#F2F2F3]"
               >
                 <div>
