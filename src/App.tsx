@@ -24,9 +24,26 @@ import {
   OpsDemandSection,
   OpsOverviewSection,
 } from '@/pages/operations/OperationsDashboardPage';
+import {
+  TiffinCalendarPage,
+  TiffinExplorePage,
+  TiffinGroupsPage,
+  TiffinHubPage,
+  TiffinLoopPage,
+  TiffinProviderDetailPage,
+  TiffinTrialPage,
+} from '@/pages/student/TiffinPages';
+import {
+  OperationsTiffinPage,
+  TiffinUncleContainersPage,
+  TiffinUncleMenuPage,
+  TiffinUncleOverviewPage,
+  TiffinUnclePerformancePage,
+} from '@/pages/tiffin/TiffinPortals';
 
 function homePathForRole(role: UserRole): string {
   if (role === 'restaurant_partner') return '/restaurant';
+  if (role === 'tiffin_provider') return '/tiffin-uncle';
   if (role === 'operations_admin' || role === 'platform_admin') return '/operations';
   return '/student';
 }
@@ -85,6 +102,14 @@ export default function App() {
                 <Route path="calendar" element={<MealCalendarPage />} />
                 <Route path="orders" element={<StudentOrdersPage />} />
                 <Route path="profile" element={<StudentProfilePage />} />
+                <Route path="tiffin" element={<TiffinHubPage />} />
+                <Route path="tiffin/explore" element={<TiffinExplorePage />} />
+                <Route path="tiffin/provider/:id" element={<TiffinProviderDetailPage />} />
+                <Route path="tiffin/subscribe/:id" element={<TiffinProviderDetailPage />} />
+                <Route path="tiffin/calendar" element={<TiffinCalendarPage />} />
+                <Route path="tiffin/trial" element={<TiffinTrialPage />} />
+                <Route path="tiffin/containers" element={<TiffinLoopPage />} />
+                <Route path="tiffin/groups" element={<TiffinGroupsPage />} />
                 <Route path="*" element={<Navigate to="/student" replace />} />
               </Routes>
             </StudentLayout>
@@ -110,6 +135,25 @@ export default function App() {
         }
       />
 
+      {/* Tiffin Uncle Provider Portal (separate from restaurant_partner!) */}
+      <Route
+        path="/tiffin-uncle/*"
+        element={
+          <ProtectedRoute allowedRoles={['tiffin_provider', 'operations_admin', 'platform_admin']}>
+            <DashboardLayout portal="tiffin_uncle">
+              <Routes>
+                <Route index element={<TiffinUncleOverviewPage />} />
+                <Route path="orders" element={<TiffinUncleOverviewPage />} />
+                <Route path="menu" element={<TiffinUncleMenuPage />} />
+                <Route path="containers" element={<TiffinUncleContainersPage />} />
+                <Route path="performance" element={<TiffinUnclePerformancePage />} />
+                <Route path="*" element={<Navigate to="/tiffin-uncle" replace />} />
+              </Routes>
+            </DashboardLayout>
+          </ProtectedRoute>
+        }
+      />
+
       {/* Operations Dashboard (Prototype Simulated Dispatch) */}
       <Route
         path="/operations/*"
@@ -122,6 +166,8 @@ export default function App() {
                 <Route path="batch-planner" element={<OpsBatchPlannerSection />} />
                 <Route path="batches" element={<OpsActiveBatchesSection />} />
                 <Route path="analytics" element={<OpsAnalyticsSection />} />
+                <Route path="tiffin" element={<OperationsTiffinPage />} />
+                <Route path="tiffin/*" element={<OperationsTiffinPage />} />
                 <Route path="*" element={<Navigate to="/operations" replace />} />
               </Routes>
             </DashboardLayout>

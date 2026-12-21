@@ -35,6 +35,8 @@ export default function LoginPage() {
   const routeForRole = (role: string) =>
     role === 'restaurant_partner'
       ? '/restaurant'
+      : role === 'tiffin_provider'
+      ? '/tiffin-uncle'
       : role === 'operations_admin' || role === 'platform_admin'
       ? '/operations'
       : '/student';
@@ -304,6 +306,14 @@ export default function LoginPage() {
                         className="font-bold text-[#FF5200] hover:underline"
                       >
                         Bowl Republic
+                      </button>{' '}
+                      ·{' '}
+                      <button
+                        type="button"
+                        onClick={() => handleDemo('tiffin')}
+                        className="font-bold text-[#1BA672] hover:underline"
+                      >
+                        Tiffin Uncle
                       </button>
                     </p>
                   </div>

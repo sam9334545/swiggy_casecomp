@@ -18,6 +18,7 @@ import {
   Ticket,
   Truck,
   User,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { useAuth, type DemoAccountKey } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
@@ -112,6 +113,17 @@ function RoleMenu() {
               </button>
               <button
                 type="button"
+                onClick={() => switchTo('tiffin', '/tiffin-uncle')}
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[#F2F2F3]"
+              >
+                <div>
+                  <div className="font-bold text-[#02060C]">Tiffin Uncle Portal</div>
+                  <div className="text-[11px] text-[#686B78]">Maa Annapurna Tiffin Service</div>
+                </div>
+                <UtensilsCrossed className="h-4 w-4 text-[#FF5200]" />
+              </button>
+              <button
+                type="button"
                 onClick={() => switchTo('operations', '/operations')}
                 className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left hover:bg-[#F2F2F3]"
               >
@@ -149,6 +161,7 @@ export function StudentLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   const navLinks = [
+    { to: '/student/tiffin', label: 'Tiffin Wala', icon: UtensilsCrossed },
     { to: '/student/campusslot', label: 'CampusSlot', icon: Clock },
     { to: '/student/meal-pass', label: 'Meal Pass', icon: Ticket },
     { to: '/student/calendar', label: 'Calendar', icon: CalendarDays },
@@ -157,9 +170,9 @@ export function StudentLayout({ children }: { children: ReactNode }) {
 
   const mobileTabs = [
     { to: '/student', label: 'Home', icon: Home },
+    { to: '/student/tiffin', label: 'Tiffin', icon: UtensilsCrossed },
     { to: '/student/campusslot', label: 'Slots', icon: Clock },
     { to: '/student/meal-pass', label: 'Pass', icon: Ticket },
-    { to: '/student/calendar', label: 'Calendar', icon: CalendarDays },
     { to: '/student/orders', label: 'Orders', icon: PackageCheck },
   ];
 
@@ -276,7 +289,7 @@ export function DashboardLayout({
   portal,
   children,
 }: {
-  portal: 'restaurant' | 'operations';
+  portal: 'restaurant' | 'tiffin_uncle' | 'operations';
   children: ReactNode;
 }) {
   const location = useLocation();
@@ -288,16 +301,26 @@ export function DashboardLayout({
           { to: '/restaurant/demand', label: 'Demand & Prep', icon: BarChart3 },
           { to: '/restaurant/meal-passes', label: 'Meal Pass Demand', icon: Ticket },
         ]
+      : portal === 'tiffin_uncle'
+      ? [
+          { to: '/tiffin-uncle', label: 'Overview & Prep', icon: LayoutDashboard },
+          { to: '/tiffin-uncle/menu', label: 'Weekly Menu', icon: CalendarDays },
+          { to: '/tiffin-uncle/containers', label: 'TiffinLoop', icon: UtensilsCrossed },
+          { to: '/tiffin-uncle/performance', label: 'Score & Capacity', icon: BarChart3 },
+        ]
       : [
           { to: '/operations', label: 'Overview', icon: LayoutDashboard },
           { to: '/operations/demand', label: 'Campus Demand', icon: MapPin },
           { to: '/operations/batch-planner', label: 'Batch Planner', icon: Layers },
           { to: '/operations/batches', label: 'Active Batches', icon: Truck },
           { to: '/operations/analytics', label: 'Impact Analytics', icon: Sparkles },
+          { to: '/operations/tiffin', label: 'Tiffin Wala Ops', icon: UtensilsCrossed },
         ];
 
   const isActive = (to: string) =>
-    to === `/${portal}` ? location.pathname === to : location.pathname.startsWith(to);
+    to === '/restaurant' || to === '/operations' || to === '/tiffin-uncle'
+      ? location.pathname === to
+      : location.pathname.startsWith(to);
 
   return (
     <div className="min-h-screen bg-[#F2F2F3]">
@@ -308,7 +331,11 @@ export function DashboardLayout({
             <BrandLogo />
             <div className="md:mt-3">
               <span className="inline-flex items-center rounded-[6px] bg-[#FFF3EC] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FF5200]">
-                {portal === 'restaurant' ? 'Partner Portal' : 'Operations Prototype'}
+                {portal === 'restaurant'
+                  ? 'Partner Portal'
+                  : portal === 'tiffin_uncle'
+                  ? 'Tiffin Uncle Portal'
+                  : 'Operations Prototype'}
               </span>
             </div>
           </div>

@@ -64,7 +64,7 @@ export default function StudentHomePage() {
 
   return (
     <div className="space-y-9">
-      {/* Iconic Swiggy-style Two Service Hero Cards */}
+      {/* Three Flagship Services: CampusSlot, Exam Meal Pass, and TIFFIN WALA */}
       <section className="grid gap-4 md:grid-cols-2" aria-label="Core CampusBite services">
         <Link
           to="/student/campusslot"
@@ -121,6 +121,57 @@ export default function StudentHomePage() {
             className="pointer-events-none absolute -right-5 -bottom-5 h-36 w-36 rounded-full object-cover shadow-sm sm:h-40 sm:w-40"
           />
         </Link>
+      </section>
+
+      {/* Featured Third Offering: TIFFIN WALA — Your Everyday Ghar Ka Khana */}
+      <section className="overflow-hidden rounded-[24px] bg-[#FF5200] text-white shadow-sm">
+        <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider backdrop-blur">
+              NEW PROPOSED SERVICE • VERIFIED TIFFIN UNCLES
+            </div>
+            <h2 className="font-display text-[28px] leading-tight font-extrabold sm:text-[36px]">
+              Your Everyday Ghar Ka Khana
+            </h2>
+            <p className="mt-2 max-w-xl text-[14px] font-medium text-white/90 sm:text-[15px]">
+              Discover trusted local tiffin providers, subscribe to daily, weekly, or monthly
+              homemade meals, track reusable steel dabbas with TiffinLoop, and save with Group
+              Tiffin.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-[12px] font-bold">
+              <span className="rounded-lg bg-white/15 px-3 py-1.5">From ₹45/meal (demo)</span>
+              <span className="rounded-lg bg-white/15 px-3 py-1.5">Tiffin Score / 100</span>
+              <span className="rounded-lg bg-white/15 px-3 py-1.5">TiffinLoop Steel Dabba</span>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to="/student/tiffin/explore"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-5 py-3 text-[13px] font-extrabold text-[#FF5200] shadow-xs transition hover:bg-orange-50"
+              >
+                Explore Tiffin Providers <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/student/tiffin/trial"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#02060C] px-5 py-3 text-[13px] font-extrabold text-white transition hover:bg-black/85"
+              >
+                Try Your First Tiffin
+              </Link>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="relative overflow-hidden rounded-[20px] shadow-lg">
+              <img
+                src="/images/tiffin-hero.jpg"
+                alt="Homemade stainless-steel Indian tiffin box"
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <div className="absolute right-3 bottom-3 rounded-xl bg-white/95 px-3 py-2 text-[#02060C] shadow">
+                <div className="text-[10px] font-bold uppercase text-[#686B78]">Demo Campus Pilot</div>
+                <div className="text-[13px] font-extrabold text-[#1BA672]">4 Verified Tiffin Uncles</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* "What's on your mind?" circular food strip */}

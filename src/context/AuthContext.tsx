@@ -9,6 +9,7 @@ export type DemoAccountKey =
   | 'student3'
   | 'restaurant'
   | 'restaurant2'
+  | 'tiffin'
   | 'operations';
 
 interface AuthContextValue {
