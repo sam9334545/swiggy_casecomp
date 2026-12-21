@@ -193,65 +193,23 @@ export function OpsOverviewSection() {
     <div className="space-y-6">
       <PrototypeNotice variant="ops" />
 
-      {/* Warm Swiggy-Orange Command Hero */}
-      <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#FF5200] via-[#FF6A24] to-[#FF9152] p-6 text-white shadow-[0_20px_50px_-20px_rgba(255,82,0,0.5)] sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-white/15 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[#FFE3D1]/20 blur-2xl"
-        />
-        <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-          <div>
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
-              Live Shared DB • Simulated Dispatch
-            </div>
-            <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
-              Campus Operations &amp; Demand Hub
-            </h1>
-            <p className="mt-1.5 max-w-xl text-[13px] font-medium text-white/90 sm:text-[14px]">
-              Real-time hostel demand, recurring meal-pass schedules, and deterministic batching readiness in one warm view.
-            </p>
-          </div>
-
-          <div className="grid shrink-0 grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="rounded-2xl border border-white/25 bg-white/15 px-4 py-3 backdrop-blur-sm">
-              <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                <Flame className="h-3.5 w-3.5" /> Peak Window
-              </div>
-              <div className="mt-1 text-[15px] font-black leading-tight tabular-nums">
-                {peakWindow ? peakWindow.label.replace('–', '-') : '—'}
-              </div>
-              <div className="text-[11px] text-white/80 tabular-nums">
-                {peakWindow ? `${peakWindow.total} meals` : 'No data'}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-white/25 bg-white/15 px-4 py-3 backdrop-blur-sm">
-              <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                <PackageCheck className="h-3.5 w-3.5" /> Planned
-              </div>
-              <div className="mt-1 text-[22px] font-black leading-tight tabular-nums">
-                {totalPlannedMeals}
-              </div>
-              <div className="text-[11px] text-white/80">orders + pass</div>
-            </div>
-
-            <div className="rounded-2xl border border-white/25 bg-white/15 px-4 py-3 backdrop-blur-sm">
-              <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white/80">
-                <Layers className="h-3.5 w-3.5" /> Batched
-              </div>
-              <div className="mt-1 text-[22px] font-black leading-tight tabular-nums">
-                {ov.batchesCreated}
-              </div>
-              <div className="text-[11px] text-white/80 tabular-nums">
-                avg {ov.avgOrdersPerBatch}/batch
-              </div>
-            </div>
-          </div>
+      {/* Open editorial hero resting cleanly over the sweeping orange wave */}
+      <section className="flex flex-col justify-between gap-4 pt-1 pb-1 lg:flex-row lg:items-end">
+        <div>
+          <h1 className="font-display text-[30px] leading-tight font-extrabold tracking-tight text-[#02060C] sm:text-[36px]">
+            Campus Operations &amp; Demand
+          </h1>
+          <p className="mt-1 flex items-center gap-1.5 text-[14px] font-medium text-[#544036]">
+            <Flame className="h-4 w-4 shrink-0 text-[#FF5200]" />
+            <span>
+              Peak Window: <strong className="text-[#02060C]">{peakWindow ? peakWindow.label : '—'}</strong> •{' '}
+              {totalPlannedMeals} total planned meals • {ov.batchesCreated} batch(es)
+            </span>
+          </p>
+        </div>
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/85 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-[#9A3400] shadow-xs backdrop-blur-md">
+          <span className="h-2 w-2 rounded-full bg-[#FF5200] animate-pulse" />
+          Shared DB • Simulated Dispatch
         </div>
       </section>
 

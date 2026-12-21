@@ -10,7 +10,22 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CheckCircle2, ChefHat, ClipboardList, Search, Ticket, XCircle } from 'lucide-react';
+import {
+  BarChart3,
+  Calendar,
+  CheckCircle2,
+  ChefHat,
+  ClipboardList,
+  Clock,
+  Info,
+  MapPin,
+  Search,
+  Ticket,
+  Utensils,
+  XCircle,
+  Zap,
+} from 'lucide-react';
+import { getRestaurantImage } from '@/lib/foodImages';
 import { apiRequest, ApiClientError } from '@/lib/api';
 import { notifyGuideDone } from '@/lib/guide';
 import { formatInr } from '@shared/money';
@@ -76,7 +91,50 @@ interface MealPassDemandData {
   }>;
 }
 
+const MENU_THUMBS = [
+  '/images/rest-campus-spice.jpg',
+  '/images/rest-bowl-republic.jpg',
+  '/images/rest-dakshin-express.jpg',
+  '/images/rest-wrap-stack.jpg',
+];
+
+interface PartnerTooltipEntry {
+  name?: string;
+  value?: number | string;
+  color?: string;
+}
+
+function PartnerChartTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: PartnerTooltipEntry[];
+  label?: string;
+}) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-2xl border border-[#FFE1D0] bg-white/95 px-4 py-3 text-[12px] shadow-[0_14px_34px_-12px_rgba(40,20,10,0.18)] backdrop-blur-md">
+      <div className="mb-1.5 font-extrabold text-[#02060C]">{label}</div>
+      <div className="space-y-1">
+        {payload.map((entry, idx) => (
+          <div key={idx} className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-2 font-medium text-[#555767]">
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: entry.color }} />
+              {entry.name}
+            </span>
+            <span className="font-extrabold text-[#02060C] tabular-nums">{entry.value}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function RestaurantOverviewSection() {
+  const [chartView, setChartView] = useState<'all' | 'confirmed' | 'forecast'>('all');
+
   const overviewQuery = useQuery({
     queryKey: ['restaurant-dashboard'],
     queryFn: () => apiRequest<RestaurantOverviewData>('/api/restaurant/dashboard'),
@@ -88,78 +146,230 @@ export function RestaurantOverviewSection() {
   }
   const data = overviewQuery.data!;
   const m = data.metrics;
+  const chartData = data.demandBySlotAndHostel.slice(0, 6).map((d) => ({
+    name: `${d.serviceDate.slice(5)} ${d.slotLabel.split('–')[0]} ${d.hostelName.split(' ')[1] ?? ''}`.trim(),
+    Confirmed: d.confirmedOrders,
+    'Meal Pass': d.passCommitments,
+    Forecast: d.forecastAdditional,
+  }));
+  const fallbackThumb = getRestaurantImage(data.restaurant.id);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* Open editorial hero resting directly over the sweeping orange wave */}
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-1 pb-1">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-[#02060C] sm:text-3xl">
+          <h1 className="font-display text-[30px] leading-tight font-extrabold tracking-tight text-[#02060C] sm:text-[36px]">
             {data.restaurant.name}
           </h1>
-          <p className="text-sm text-[#686B78]">
-            {data.restaurant.cuisine} • Pickup: {data.restaurant.pickupLocation}
+          <p className="mt-1 flex items-center gap-1.5 text-[14px] font-medium text-[#544036]">
+            <MapPin className="h-4 w-4 shrink-0 text-[#FF5200]" />
+            <span>
+              {data.restaurant.cuisine} • Pickup: {data.restaurant.pickupLocation}
+            </span>
           </p>
         </div>
-        <ProvenanceBadge kind="demo" label="Shared DB • Demo partner data" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/85 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-[#9A3400] shadow-xs backdrop-blur-md">
+          <BarChart3 className="h-3.5 w-3.5 text-[#FF5200]" />
+          Shared DB • Demo Partner Data
+        </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard label="Orders Today" value={m.ordersToday} sub="Confirmed CampusSlot" accent="text-[#02060C]" />
-        <KpiCard label="Awaiting Action" value={m.pendingActions} sub="Need accept / reject" accent="text-[#FF5200]" />
-        <KpiCard label="Preparing / Ready" value={`${m.preparingCount} / ${m.readyCount}`} sub="Kitchen queue" accent="text-emerald-700" />
-        <KpiCard label="Upcoming Pass Meals" value={m.upcomingPassMeals} sub={`${m.activeMealPasses} active passes • ${m.skippedPassMeals} skipped`} accent="text-sky-700" />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5 lg:col-span-7">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-[#02060C]">Confirmed vs Forecast Demand by Slot</h2>
-              <p className="text-xs text-[#686B78]">Confirmed bookings kept strictly separate from heuristic forecast</p>
+      {/* 4 Floating White KPI Cards with Pastel Circular Icon Badges */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="ops-card flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFF0E6] text-[#FF5200]">
+            <Calendar className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[12px] font-bold text-[#6E5649]">Orders Today</div>
+            <div className="mt-1 text-[28px] font-black leading-none text-[#02060C] tabular-nums">
+              {m.ordersToday}
             </div>
-            <div className="flex gap-1.5">
-              <ProvenanceBadge kind="confirmed" />
-              <ProvenanceBadge kind="forecast" />
+            <div className="mt-1.5 text-[11px] font-semibold text-[#1BA672]">
+              Confirmed CampusSlot
             </div>
           </div>
-          <div className="h-64">
+        </div>
+
+        <div className="ops-card flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFECE0] text-[#FF5200]">
+            <Zap className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[12px] font-bold text-[#6E5649]">Awaiting Action</div>
+            <div className="mt-1 text-[28px] font-black leading-none text-[#02060C] tabular-nums">
+              {m.pendingActions}
+            </div>
+            <div className="mt-1.5 text-[11px] font-semibold text-[#E04800]">
+              Need accept / reject
+            </div>
+          </div>
+        </div>
+
+        <div className="ops-card flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E6F7EE] text-[#1BA672]">
+            <CheckCircle2 className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[12px] font-bold text-[#6E5649]">Preparing / Ready</div>
+            <div className="mt-1 text-[28px] font-black leading-none text-[#02060C] tabular-nums">
+              {m.preparingCount} / {m.readyCount}
+            </div>
+            <div className="mt-1.5 text-[11px] font-semibold text-[#6E5649]">Kitchen queue</div>
+          </div>
+        </div>
+
+        <div className="ops-card flex items-start gap-3.5 p-5 transition hover:-translate-y-0.5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEECFD] text-[#6B5CE7]">
+            <Clock className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[12px] font-bold text-[#6E5649]">Upcoming Pass Meals</div>
+            <div className="mt-1 text-[28px] font-black leading-none text-[#02060C] tabular-nums">
+              {m.upcomingPassMeals}
+            </div>
+            <div className="mt-1.5 text-[11px] font-semibold text-[#6E5649]">
+              {m.activeMealPasses} active • {m.skippedPassMeals} skipped
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom 2-Column Editorial Bento Grid */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="ops-card p-6 lg:col-span-7">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF5200] text-white shadow-[0_6px_16px_-6px_rgba(255,82,0,0.65)]">
+                <BarChart3 className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="font-display text-[17px] font-extrabold text-[#02060C]">
+                  Confirmed vs Forecast Demand by Slot
+                </h2>
+                <p className="text-[12px] text-[#7A6154]">
+                  Confirmed bookings kept strictly separate from heuristic forecast
+                </p>
+              </div>
+            </div>
+            <div className="inline-flex rounded-full border border-[#FFE0CC] bg-[#FFF4EC] p-0.5 text-[11px] font-bold">
+              {(
+                [
+                  { id: 'all', label: 'All' },
+                  { id: 'confirmed', label: 'Confirmed' },
+                  { id: 'forecast', label: 'Forecast' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setChartView(tab.id)}
+                  className={`rounded-full px-3 py-1 transition ${
+                    chartView === tab.id
+                      ? 'bg-[#FF5200] text-white shadow-xs'
+                      : 'text-[#6E5649] hover:text-[#FF5200]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={data.demandBySlotAndHostel.slice(0, 6).map((d) => ({
-                  name: `${d.serviceDate.slice(5)} ${d.slotLabel.split('–')[0]} ${d.hostelName.split(' ')[1]}`,
-                  Confirmed: d.confirmedOrders,
-                  'Meal Pass': d.passCommitments,
-                  'Forecast (+)': d.forecastAdditional,
-                }))}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E9E9EB" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="Confirmed" stackId="a" fill="#FF5200" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="Meal Pass" stackId="a" fill="#059669" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="Forecast (+)" stackId="a" fill="#93C5FD" radius={[4, 4, 0, 0]} />
+              <BarChart data={chartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#FFE9DC" />
+                <XAxis
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fontWeight: 600, fill: '#544036' }}
+                  dy={6}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fontWeight: 600, fill: '#8A7164' }}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(255, 82, 0, 0.06)', radius: 8 }}
+                  content={<PartnerChartTooltip />}
+                />
+                <Legend
+                  iconType="circle"
+                  iconSize={9}
+                  wrapperStyle={{ fontSize: 12, fontWeight: 600, paddingTop: 10 }}
+                />
+                {(chartView === 'all' || chartView === 'confirmed') && (
+                  <Bar
+                    dataKey="Confirmed"
+                    stackId="a"
+                    fill="#FF5200"
+                    radius={chartView === 'confirmed' ? [8, 8, 2, 2] : [0, 0, 0, 0]}
+                    maxBarSize={42}
+                  />
+                )}
+                {(chartView === 'all' || chartView === 'confirmed') && (
+                  <Bar
+                    dataKey="Meal Pass"
+                    stackId="a"
+                    fill="#FFB88E"
+                    radius={chartView === 'confirmed' ? [8, 8, 0, 0] : [0, 0, 0, 0]}
+                    maxBarSize={42}
+                  />
+                )}
+                {(chartView === 'all' || chartView === 'forecast') && (
+                  <Bar
+                    dataKey="Forecast"
+                    stackId="a"
+                    fill="#DCDCEB"
+                    radius={[8, 8, 0, 0]}
+                    maxBarSize={42}
+                  />
+                )}
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-[11px] text-[#686B78]">{data.forecastMethodology}</p>
+
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#FFE9DC] bg-[#FFF8F3] px-4 py-3 text-[11px] leading-relaxed text-[#6E5649]">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5200]" />
+            <span>{data.forecastMethodology}</span>
+          </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-5 lg:col-span-5">
-          <h2 className="mb-3 text-base font-bold text-[#02060C]">Prep Quantities by Menu Item</h2>
-          <div className="space-y-2.5">
-            {data.menuItemQuantities.slice(0, 6).map((item) => (
+        <div className="ops-card p-6 lg:col-span-5">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF5200] text-white shadow-[0_6px_16px_-6px_rgba(255,82,0,0.65)]">
+              <Utensils className="h-5 w-5" />
+            </div>
+            <h2 className="font-display text-[17px] font-extrabold text-[#02060C]">
+              Prep Quantities by Menu Item
+            </h2>
+          </div>
+          <div className="space-y-3">
+            {data.menuItemQuantities.slice(0, 6).map((item, idx) => (
               <div
                 key={item.name}
-                className="flex items-center justify-between rounded-xl border border-[#E9E9EB] bg-[#F2F2F3] px-3 py-2.5 text-xs"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[#FFF0E6] bg-[#FFFBF8] px-3 py-2.5 transition hover:border-[#FFD4B8] hover:bg-white"
               >
-                <span className="font-semibold text-[#02060C]">{item.name}</span>
-                <div className="flex items-center gap-2 tabular-nums">
-                  <span className="rounded bg-orange-100 px-1.5 py-0.5 font-semibold text-orange-800">
+                <div className="flex min-w-0 items-center gap-3">
+                  <img
+                    src={MENU_THUMBS[idx % MENU_THUMBS.length] || fallbackThumb}
+                    alt={item.name}
+                    className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-[#FFE4D4]"
+                  />
+                  <span className="truncate text-[13px] font-bold text-[#02060C]">
+                    {item.name}
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-extrabold tabular-nums">
+                  <span className="rounded-full bg-[#FFF0E6] px-2.5 py-1 text-[#E04800]">
                     {item.confirmedQty} slot
                   </span>
-                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-semibold text-emerald-800">
+                  <span className="rounded-full bg-[#E6F7EE] px-2.5 py-1 text-[#148056]">
                     {item.passQty} pass
                   </span>
                 </div>
@@ -571,26 +781,6 @@ export function RestaurantMealPassSection() {
           </tbody>
         </table>
       </div>
-    </div>
-  );
-}
-
-function KpiCard({
-  label,
-  value,
-  sub,
-  accent,
-}: {
-  label: string;
-  value: string | number;
-  sub: string;
-  accent: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-[#E9E9EB] bg-white p-4">
-      <div className="text-xs font-medium text-[#686B78]">{label}</div>
-      <div className={`mt-1 text-2xl font-extrabold tabular-nums ${accent}`}>{value}</div>
-      <div className="mt-1 text-[11px] text-[#686B78]">{sub}</div>
     </div>
   );
 }

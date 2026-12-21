@@ -330,39 +330,30 @@ export function DashboardLayout({
   const isOps = portal === 'operations';
 
   return (
-    <div className={`relative min-h-screen ${isOps ? 'bg-[#FFF8F3]' : 'bg-[#F2F2F3]'}`}>
-      {isOps && <InteractiveOpsBackground />}
+    <div className="relative min-h-screen bg-[#FFF8F3]">
+      <InteractiveOpsBackground />
       <div className="relative z-10">
         <PrototypeNotice />
       </div>
       <div className="relative z-10 flex min-h-[calc(100vh-30px)] flex-col md:flex-row">
-        <aside
-          className={`flex w-full flex-col border-b md:w-64 md:shrink-0 md:border-r md:border-b-0 ${
-            isOps
-              ? 'border-[#FFE4D4] bg-white/95 backdrop-blur-md'
-              : 'border-[#E9E9EB] bg-white'
-          }`}
-        >
-          <div className="flex items-center justify-between px-5 py-4 md:block">
+        <aside className="flex w-full flex-col border-b border-[#FFE6D8] bg-white/95 backdrop-blur-md md:w-64 md:shrink-0 md:border-r md:border-b-0">
+          <div className="flex items-center justify-between px-5 pt-5 pb-4 md:block">
             <BrandLogo />
-            <div className="md:mt-3">
-              <span
-                className={`inline-flex items-center rounded-[7px] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
-                  isOps
-                    ? 'border border-[#FFD0B5] bg-[#FFF2EA] text-[#E04800]'
-                    : 'bg-[#FFF3EC] text-[#FF5200]'
-                }`}
-              >
-                {portal === 'restaurant'
-                  ? 'Partner Portal'
-                  : portal === 'tiffin_uncle'
-                  ? 'Tiffin Uncle Portal'
-                  : 'Operations Prototype'}
-              </span>
+            <div className="md:mt-5">
+              <div className="flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#FF5200] to-[#FF6E24] px-4 py-3 text-[13px] font-extrabold text-white shadow-[0_10px_24px_-10px_rgba(255,82,0,0.65)]">
+                <LayoutDashboard className="h-4 w-4 shrink-0" />
+                <span>
+                  {portal === 'restaurant'
+                    ? 'Partner Portal'
+                    : portal === 'tiffin_uncle'
+                    ? 'Tiffin Uncle Portal'
+                    : 'Operations Portal'}
+                </span>
+              </div>
             </div>
           </div>
 
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible md:py-2">
+          <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible md:py-1">
             {nav.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.to);
@@ -371,49 +362,45 @@ export function DashboardLayout({
                   key={item.to}
                   to={item.to}
                   data-guide={`side-${item.to}`}
-                  className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] font-bold transition ${
+                  className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
                     active
-                      ? isOps
-                        ? 'bg-gradient-to-r from-[#FF5200] to-[#FF7B39] text-white shadow-[0_8px_20px_-8px_rgba(255,82,0,0.65)]'
-                        : 'bg-[#FFF3EC] text-[#FF5200]'
-                      : isOps
-                      ? 'text-[#3D4152] hover:bg-[#FFF2EA] hover:text-[#FF5200]'
-                      : 'text-[#3D4152] hover:bg-[#F2F2F3] hover:text-[#02060C]'
+                      ? 'bg-[#FFF1E6] text-[#FF5200]'
+                      : 'text-[#3D4152] hover:bg-[#FFF8F3] hover:text-[#FF5200]'
                   }`}
                 >
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.3 : 1.9} />
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 1.9} />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <div
-            className={`hidden border-t p-4 pb-20 text-[11px] md:block ${
-              isOps ? 'border-[#FFE8DA] text-[#6E5649]' : 'border-[#E9E9EB] text-[#686B78]'
-            }`}
-          >
-            <div className="font-bold text-[#02060C]">Shared Canonical DB</div>
-            <p className="mt-0.5">Live synced across Student, Partner &amp; Ops views.</p>
+          <div className="hidden p-4 pb-20 md:block">
+            <div className="rounded-2xl border border-[#FFE4D4] bg-[#FFF5EE] p-3.5 text-[11px] text-[#6E5649]">
+              <div className="font-extrabold text-[#02060C]">Shared Canonical DB</div>
+              <p className="mt-0.5 leading-relaxed">
+                Live synced across Student, Partner &amp; Ops views.
+              </p>
+            </div>
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header
-            className={`sticky top-0 z-20 flex h-[64px] items-center justify-between gap-3 px-4 md:px-6 ${
-              isOps
-                ? 'border-b border-[#FFE4D4] bg-white/80 backdrop-blur-md shadow-[0_8px_24px_-18px_rgba(255,82,0,0.3)]'
-                : 'sw-header-shadow bg-white'
-            }`}
-          >
-            <ProvenanceBadge
-              kind={portal === 'operations' ? 'simulated' : 'demo'}
-              label={portal === 'operations' ? 'Simulated dispatch' : 'Demo partner data'}
-            />
-            <RoleMenu />
+          <header className="sticky top-0 z-20 flex h-[64px] items-center justify-between gap-3 px-4 md:px-8">
+            <div className="rounded-full border border-[#FFD6BF] bg-white/85 px-3 py-1 backdrop-blur-md shadow-xs">
+              <ProvenanceBadge
+                kind={isOps ? 'simulated' : 'demo'}
+                label={isOps ? 'Simulated dispatch' : 'Demo partner data'}
+              />
+            </div>
+            <div className="rounded-full border border-white/60 bg-white/85 px-1.5 py-0.5 backdrop-blur-md shadow-xs">
+              <RoleMenu />
+            </div>
           </header>
 
-          <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-6 md:px-6">{children}</main>
+          <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pt-1 pb-8 md:px-8">
+            {children}
+          </main>
         </div>
       </div>
     </div>
