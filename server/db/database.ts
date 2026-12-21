@@ -2,11 +2,41 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SCHEMA_SQL } from './schema.js';
+import { TIFFIN_SCHEMA_SQL } from './tiffinSchema.js';
 
 export type DbInstance = DatabaseSync;
 
 let activeDb: DbInstance | null = null;
 let activeDbPath: string | null = null;
+
+/**
+ * Safe in-place migration so existing SQLite DBs created before Tiffin Wala
+ * accept the new 'tiffin_provider' user role without losing existing records.
+ */
+function ensureUsersRoleSupportsTiffin(db: DbInstance): void {
+  const table = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'")
+    .get() as { sql?: string } | undefined;
+  if (!table?.sql || table.sql.includes('tiffin_provider')) return;
+
+  db.exec('PRAGMA foreign_keys = OFF;');
+  db.exec(`
+    CREATE TABLE users_new (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('student', 'restaurant_partner', 'tiffin_provider', 'operations_admin', 'platform_admin')),
+      full_name TEXT NOT NULL,
+      restaurant_id TEXT REFERENCES restaurants(id),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    INSERT INTO users_new SELECT id, email, password_hash, role, full_name, restaurant_id, created_at, updated_at FROM users;
+    DROP TABLE users;
+    ALTER TABLE users_new RENAME TO users;
+  `);
+  db.exec('PRAGMA foreign_keys = ON;');
+}
 
 export function openDatabase(dbPath: string): DbInstance {
   if (dbPath !== ':memory:') {
@@ -17,6 +47,8 @@ export function openDatabase(dbPath: string): DbInstance {
   db.exec('PRAGMA busy_timeout = 5000;');
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA_SQL);
+  ensureUsersRoleSupportsTiffin(db);
+  db.exec(TIFFIN_SCHEMA_SQL);
   return db;
 }
 
@@ -75,6 +107,22 @@ export function runInTransaction<T>(db: DbInstance, fn: () => T): T {
 export function resetAllTables(db: DbInstance): void {
   db.exec('PRAGMA foreign_keys = OFF;');
   const tables = [
+    'tiffin_waitlist',
+    'tiffin_market_configs',
+    'tiffin_group_members',
+    'tiffin_groups',
+    'tiffin_green_rewards',
+    'tiffin_container_events',
+    'tiffin_containers',
+    'tiffin_score_snapshots',
+    'tiffin_reviews',
+    'tiffin_trial_orders',
+    'tiffin_subscription_meals',
+    'tiffin_subscriptions',
+    'tiffin_weekly_menus',
+    'tiffin_provider_service_areas',
+    'tiffin_provider_verifications',
+    'tiffin_providers',
     'idempotency_keys',
     'integration_events',
     'notifications',

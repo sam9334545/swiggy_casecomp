@@ -8,6 +8,7 @@ import {
 } from '../../shared/dates.js';
 import { DELIVERY_WINDOWS, DEMO_POLICIES } from '../../shared/policies.js';
 import { calculateOrderTotals } from '../../shared/money.js';
+import { seedTiffinData, TIFFIN_DEMO_ACCOUNT } from './tiffinSeed.js';
 
 export const DEMO_ACCOUNTS = {
   student: { email: 'aarav.student@demo.campusbite.local', password: 'DemoStudent123!', role: 'student' as const, label: 'Aarav Sharma (Hostel B)' },
@@ -15,6 +16,7 @@ export const DEMO_ACCOUNTS = {
   student3: { email: 'rohan.student@demo.campusbite.local', password: 'DemoStudent123!', role: 'student' as const, label: 'Rohan Das (Hostel B)' },
   restaurant: { email: 'campus.kitchen@demo.campusbite.local', password: 'DemoPartner123!', role: 'restaurant_partner' as const, label: 'CampusSpice Kitchen Partner' },
   restaurant2: { email: 'bowl.republic@demo.campusbite.local', password: 'DemoPartner123!', role: 'restaurant_partner' as const, label: 'Bowl Republic Partner' },
+  tiffin: TIFFIN_DEMO_ACCOUNT,
   operations: { email: 'ops.admin@demo.campusbite.local', password: 'DemoOps123!', role: 'operations_admin' as const, label: 'CampusBite Operations Admin' },
 };
 
@@ -27,6 +29,7 @@ export function seedDatabase(db: DbInstance, options?: { reset?: boolean; refere
   } else {
     const existing = db.prepare('SELECT COUNT(*) as cnt FROM campuses').get() as { cnt: number };
     if (existing.cnt > 0) {
+      seedTiffinData(db, options?.referenceDate ?? new Date());
       return {
         seeded: false,
         todayKey: getDateKeyInTimezone(options?.referenceDate ?? new Date(), DEMO_POLICIES.defaultTimezone),
@@ -549,6 +552,8 @@ export function seedDatabase(db: DbInstance, options?: { reset?: boolean; refere
       'operations', nowIso
     );
   });
+
+  seedTiffinData(db, now);
 
   return { seeded: true, todayKey };
 }

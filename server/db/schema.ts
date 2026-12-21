@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('student', 'restaurant_partner', 'operations_admin', 'platform_admin')),
+  role TEXT NOT NULL CHECK (role IN ('student', 'restaurant_partner', 'tiffin_provider', 'operations_admin', 'platform_admin')),
   full_name TEXT NOT NULL,
   restaurant_id TEXT REFERENCES restaurants(id),
   created_at TEXT NOT NULL,

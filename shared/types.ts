@@ -1,4 +1,9 @@
-export type UserRole = 'student' | 'restaurant_partner' | 'operations_admin' | 'platform_admin';
+export type UserRole =
+  | 'student'
+  | 'restaurant_partner'
+  | 'tiffin_provider'
+  | 'operations_admin'
+  | 'platform_admin';
 
 export type DataSource = 'swiggy' | 'demo' | 'partner' | 'illustrative';
 export type DataProvenance = 'live' | 'demo' | 'confirmed' | 'forecast' | 'illustrative' | 'simulated';
@@ -73,6 +78,7 @@ export interface AuthUser {
   fullName: string;
   studentId?: string | null;
   restaurantId?: string | null;
+  tiffinProviderId?: string | null;
   campusId?: string | null;
   hostelId?: string | null;
 }

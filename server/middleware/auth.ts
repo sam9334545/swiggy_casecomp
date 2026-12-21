@@ -32,9 +32,11 @@ function loadAuthUserById(userId: string): AuthUser | null {
   const row = db
     .prepare(
       `SELECT u.id, u.email, u.role, u.full_name, u.restaurant_id,
-              s.id as student_id, s.campus_id, s.hostel_id
+              s.id AS student_id, s.campus_id, s.hostel_id,
+              tp.id AS tiffin_provider_id
        FROM users u
        LEFT JOIN students s ON s.user_id = u.id
+       LEFT JOIN tiffin_providers tp ON tp.user_id = u.id
        WHERE u.id = ?`
     )
     .get(userId) as
@@ -45,6 +47,7 @@ function loadAuthUserById(userId: string): AuthUser | null {
         full_name: string;
         restaurant_id: string | null;
         student_id: string | null;
+        tiffin_provider_id: string | null;
         campus_id: string | null;
         hostel_id: string | null;
       }
@@ -57,6 +60,7 @@ function loadAuthUserById(userId: string): AuthUser | null {
     fullName: row.full_name,
     studentId: row.student_id,
     restaurantId: row.restaurant_id,
+    tiffinProviderId: row.tiffin_provider_id,
     campusId: row.campus_id,
     hostelId: row.hostel_id,
   };

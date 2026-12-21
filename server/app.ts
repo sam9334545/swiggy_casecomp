@@ -13,6 +13,7 @@ import { requireAuth, requireRole, SESSION_COOKIE_NAME } from './middleware/auth
 import { getFoodProvider } from './modules/integrations/providerRouter.js';
 import { createSwiggyMcpRouter } from './integrations/swiggy/routes.js';
 import type { SwiggyIntegrationService } from './integrations/swiggy/swiggyIntegration.js';
+import { createTiffinRouter } from './modules/tiffin/routes.js';
 import {
   cancelStudentBooking,
   createCampusSlotBooking,
@@ -112,6 +113,9 @@ export function createApp(options?: {
   // Phase 1: Official Swiggy Food MCP Connector (MOCK | SWIGGY_MCP)
   app.use('/api/integrations/swiggy', createSwiggyMcpRouter(options?.swiggyIntegrationService));
 
+  // Tiffin Wala Module (Providers, Tiffin Score, Subscriptions, Trials, TiffinLoop, Groups, Ops)
+  app.use('/api/tiffin', createTiffinRouter(db));
+
   app.get('/api/auth/demo-accounts', (_req, res) => {
     res.json({
       accounts: Object.entries(DEMO_ACCOUNTS).map(([key, acc]) => ({
@@ -140,9 +144,10 @@ export function createApp(options?: {
       const user = db
         .prepare(
           `SELECT u.id, u.email, u.password_hash, u.role, u.full_name, u.restaurant_id,
-                  s.id AS student_id, s.campus_id, s.hostel_id
+                  s.id AS student_id, s.campus_id, s.hostel_id, tp.id AS tiffin_provider_id
            FROM users u
            LEFT JOIN students s ON s.user_id = u.id
+           LEFT JOIN tiffin_providers tp ON tp.user_id = u.id
            WHERE lower(u.email) = lower(?)`
         )
         .get(parsed.data.email) as Record<string, unknown> | undefined;
@@ -151,7 +156,7 @@ export function createApp(options?: {
       }
       const token = signSessionToken({
         sub: String(user.id),
-        role: user.role as 'student' | 'restaurant_partner' | 'operations_admin' | 'platform_admin',
+        role: user.role as 'student' | 'restaurant_partner' | 'tiffin_provider' | 'operations_admin' | 'platform_admin',
         email: String(user.email),
       });
       res.cookie(SESSION_COOKIE_NAME, token, {
@@ -169,6 +174,7 @@ export function createApp(options?: {
           fullName: String(user.full_name),
           studentId: user.student_id ? String(user.student_id) : null,
           restaurantId: user.restaurant_id ? String(user.restaurant_id) : null,
+          tiffinProviderId: user.tiffin_provider_id ? String(user.tiffin_provider_id) : null,
           campusId: user.campus_id ? String(user.campus_id) : null,
           hostelId: user.hostel_id ? String(user.hostel_id) : null,
         },
@@ -178,7 +184,7 @@ export function createApp(options?: {
 
   // One-click demo login (explicitly labelled demo prototype login)
   const demoLoginSchema = z.object({
-    accountKey: z.enum(['student', 'student2', 'student3', 'restaurant', 'restaurant2', 'operations']),
+    accountKey: z.enum(['student', 'student2', 'student3', 'restaurant', 'restaurant2', 'tiffin', 'operations']),
   });
 
   app.post(
@@ -192,9 +198,10 @@ export function createApp(options?: {
       const user = db
         .prepare(
           `SELECT u.id, u.email, u.role, u.full_name, u.restaurant_id,
-                  s.id AS student_id, s.campus_id, s.hostel_id
+                  s.id AS student_id, s.campus_id, s.hostel_id, tp.id AS tiffin_provider_id
            FROM users u
            LEFT JOIN students s ON s.user_id = u.id
+           LEFT JOIN tiffin_providers tp ON tp.user_id = u.id
            WHERE lower(u.email) = lower(?)`
         )
         .get(target.email) as Record<string, unknown> | undefined;
@@ -203,7 +210,7 @@ export function createApp(options?: {
       }
       const token = signSessionToken({
         sub: String(user.id),
-        role: user.role as 'student' | 'restaurant_partner' | 'operations_admin' | 'platform_admin',
+        role: user.role as 'student' | 'restaurant_partner' | 'tiffin_provider' | 'operations_admin' | 'platform_admin',
         email: String(user.email),
       });
       res.cookie(SESSION_COOKIE_NAME, token, {
@@ -222,6 +229,7 @@ export function createApp(options?: {
           fullName: String(user.full_name),
           studentId: user.student_id ? String(user.student_id) : null,
           restaurantId: user.restaurant_id ? String(user.restaurant_id) : null,
+          tiffinProviderId: user.tiffin_provider_id ? String(user.tiffin_provider_id) : null,
           campusId: user.campus_id ? String(user.campus_id) : null,
           hostelId: user.hostel_id ? String(user.hostel_id) : null,
         },
