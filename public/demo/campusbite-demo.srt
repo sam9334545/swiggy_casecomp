@@ -1,0 +1,119 @@
+1
+00:00:00,000 --> 00:00:06,190
+CampusBite × Swiggy — Turning scattered campus orders into planned demand
+
+2
+00:00:06,190 --> 00:00:13,750
+CampusSlot • Exam Week Meal Pass • Tiffin Wala • Live Swiggy MCP
+
+3
+00:00:13,750 --> 00:00:21,410
+Students eat around lectures, exams & budgets — not random impulse peaks
+
+4
+00:00:21,410 --> 00:00:29,060
+One-click demo sign-in as Aarav Sharma (Student • Hostel B, NIT Jamshedpur)
+
+5
+00:00:29,060 --> 00:00:35,950
+Confirm default hostel drop point, spice level & dietary preferences
+
+6
+00:00:35,950 --> 00:00:42,310
+Saved server-side — shared across CampusSlot, Meal Pass & Tiffin Wala
+
+7
+00:00:42,310 --> 00:00:48,640
+Three pillars: CampusSlot • Exam Week Meal Pass • Tiffin Wala
+
+8
+00:00:48,640 --> 00:00:54,960
+Live open delivery windows & campus restaurants right below
+
+9
+00:00:54,960 --> 00:01:01,340
+Add dishes from CampusSpice Kitchen & choose a future hostel delivery window
+
+10
+00:01:01,340 --> 00:01:07,040
+Live capacity check + idempotency key enforce zero overbooking or duplicates
+
+11
+00:01:07,040 --> 00:01:11,740
+Confirmed booking reference generated & immediately visible to Kitchen + Ops
+
+12
+00:01:11,740 --> 00:01:18,520
+7-Day Lunch & Dinner Exam Pass — transparent pricing & 2h IST cutoff
+
+13
+00:01:18,520 --> 00:01:23,610
+Auto-generated meal calendar with individual scheduled meal records
+
+14
+00:01:23,610 --> 00:01:28,690
+Skip & confirm — balance updates once while history stays preserved
+
+15
+00:01:28,690 --> 00:01:36,950
+Only operations-approved Tiffin Uncles appear in student discovery
+
+16
+00:01:36,950 --> 00:01:45,900
+Weighted Tiffin Score (0–100): Quality • Hygiene • Delivery • Accuracy • Returns
+
+17
+00:01:45,900 --> 00:01:53,330
+Weekly Mon–Sun rotating menu + First Bite Trial or Monthly Tiffin Pass
+
+18
+00:01:53,330 --> 00:01:59,170
+Skip a meal directly from the Tiffin Calendar — credits stay accurate
+
+19
+00:01:59,170 --> 00:02:03,590
+TiffinLoop steel dabbas: refundable ₹150 deposit gated on verified return
+
+20
+00:02:03,590 --> 00:02:13,310
+Live Streamable HTTP + OAuth 2.1 + PKCE against https://mcp.swiggy.com/food
+
+21
+00:02:13,310 --> 00:02:23,030
+20 live tools discovered • Real Biryani search returning 10 live restaurants
+
+22
+00:02:23,030 --> 00:02:30,820
+Wave analytics keep Confirmed, Meal Pass & Forecast demand strictly separate
+
+23
+00:02:30,820 --> 00:02:39,260
+Clickable Awaiting Action KPI jumps right to pending orders → Accept live!
+
+24
+00:02:39,260 --> 00:02:47,110
+RBAC-isolated Tiffin Uncle Portal (separate from ordinary restaurant accounts)
+
+25
+00:02:47,110 --> 00:02:54,360
+Advance live meals: scheduled → preparing → packed → ready → delivered
+
+26
+00:02:54,360 --> 00:03:00,900
+Interactive Orange-Cream-White Operations Hub (simulated dispatch)
+
+27
+00:03:00,900 --> 00:03:07,440
+Deterministic Batch Planner: explains every eligible & excluded order
+
+28
+00:03:07,440 --> 00:03:12,530
+Create Feasible Batch + Approve Shanti Home Rasoi in Tiffin Wala Ops
+
+29
+00:03:12,530 --> 00:03:20,740
+CampusSlot + Exam Meal Pass + Tiffin Wala on one shared backend
+
+30
+00:03:20,740 --> 00:03:27,460
+Live prototype: swiggycasecomp.vercel.app • Thank you for watching!

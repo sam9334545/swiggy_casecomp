@@ -1,0 +1,80 @@
+[
+  {
+    "id": "00_intro",
+    "label": "Intro",
+    "start": 0,
+    "duration": 13.75
+  },
+  {
+    "id": "01_login",
+    "label": "Problem & Solution",
+    "start": 13.75,
+    "duration": 15.31
+  },
+  {
+    "id": "02_profile",
+    "label": "Student Profile",
+    "start": 29.06,
+    "duration": 13.25
+  },
+  {
+    "id": "03_home",
+    "label": "Student Home Hub",
+    "start": 42.31,
+    "duration": 12.65
+  },
+  {
+    "id": "04_campusslot",
+    "label": "CampusSlot Booking",
+    "start": 54.96,
+    "duration": 16.78
+  },
+  {
+    "id": "05_mealpass",
+    "label": "Exam Week Meal Pass",
+    "start": 71.74,
+    "duration": 16.95
+  },
+  {
+    "id": "06_tiffin_explore",
+    "label": "Tiffin Wala & Score",
+    "start": 88.69,
+    "duration": 17.21
+  },
+  {
+    "id": "07_tiffin_sub",
+    "label": "Subscribe & TiffinLoop",
+    "start": 105.9,
+    "duration": 17.69
+  },
+  {
+    "id": "08_swiggy_mcp",
+    "label": "Live Swiggy MCP",
+    "start": 123.59,
+    "duration": 19.44
+  },
+  {
+    "id": "09_partner",
+    "label": "Partner Kitchen",
+    "start": 143.03,
+    "duration": 16.23
+  },
+  {
+    "id": "10_tiffin_uncle",
+    "label": "Tiffin Uncle Portal",
+    "start": 159.26,
+    "duration": 15.1
+  },
+  {
+    "id": "11_operations",
+    "label": "Ops & Batching",
+    "start": 174.36,
+    "duration": 18.17
+  },
+  {
+    "id": "12_outro",
+    "label": "Summary",
+    "start": 192.53,
+    "duration": 14.93
+  }
+]

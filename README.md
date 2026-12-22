@@ -6,11 +6,29 @@
 
 A full-stack case competition prototype proposing **CampusSlot**, **Exam Week Meal Pass**, and **Tiffin Wala** as native recurring-meal experiences — connecting students, partner restaurants, verified local Tiffin Uncles, and delivery operations through one shared canonical backend.
 
-[**Live Frontend (Vercel)**](https://swiggycasecomp.vercel.app) · [**Architecture**](#system-architecture) · [**Screenshots**](#feature-showcase) · [**Quick Start**](#quick-start) · [**Swiggy MCP Status**](#swiggy-mcp-integration-status)
+[**Live Frontend (Vercel)**](https://swiggycasecomp.vercel.app) · [**Watch Demo Video**](https://swiggycasecomp.vercel.app/demo-video.html) · [**Download MP4**](https://raw.githubusercontent.com/sam9334545/swiggy_casecomp/main/public/demo/campusbite-demo.mp4) · [**Architecture**](#system-architecture) · [**Screenshots**](#feature-showcase)
 
 </div>
 
 > **Disclaimer:** CampusBite is an independent competition prototype built with synthetic demo data (`NIT Jamshedpur`, `Hostel A–D` as illustrative campus seed data). It is **not** officially affiliated with, owned by, or endorsed by Swiggy. Payments, rider assignments, scheduled order releases, container deposits, and operations dispatch actions in this build are **simulated**. Live Swiggy Food MCP connectivity is wired behind a separate adapter and only operates when explicitly authenticated in `SWIGGY_MCP` mode.
+
+---
+
+## Demo Walkthrough Video
+
+<div align="center">
+
+<a href="https://swiggycasecomp.vercel.app/demo-video.html">
+  <img src="public/demo/demo-poster.jpg" alt="Watch the CampusBite x Swiggy Full Walkthrough Video (3m 27s)" width="92%" />
+</a>
+
+**3m 27s · 1280×720 HD · Voiceover Narration + Burned-In Subtitles · 13 Live Chapters**
+
+[**▶ Watch in Browser (with Chapters)**](https://swiggycasecomp.vercel.app/demo-video.html) &nbsp;·&nbsp; [**⬇ Download MP4 (7.96 MB)**](https://raw.githubusercontent.com/sam9334545/swiggy_casecomp/main/public/demo/campusbite-demo.mp4) &nbsp;·&nbsp; [**⬇ Subtitles (.srt)**](public/demo/campusbite-demo.srt)
+
+*Live end-to-end localhost recording: Problem–Solution Fit → Student Profile → CampusSlot real booking (`CB-606604`) → 7-Day Exam Week Meal Pass + Skip/Confirm Skip → Tiffin Wala & Tiffin Score (97/100) → TiffinLoop → Live Swiggy Food MCP (`SWIGGY_MCP • 20 tools • 10 live restaurants`) → Partner Kitchen Accept → Tiffin Uncle Prep → Operations Wave Charts, Batch Planner & Provider Approval.*
+
+</div>
 
 ---
 
